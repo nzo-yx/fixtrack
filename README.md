@@ -1,5 +1,15 @@
 # FixTrack
 
+## Development Status
+
+**Status: Currently Under Development**
+
+The features tested so far have passed their respective tests. However, the overall FixTrack system is not yet complete, as development and integration of the remaining components are still ongoing.
+
+Further improvements, updates, and testing will be conducted as development progresses. The repository will be updated once the remaining development tasks have been completed and the system is finalized.
+
+Please note that the current version represents an ongoing development build and not the final release.
+
 ### Community-Based Issue Reporting and Monitoring System
 
 FixTrack is a web-based platform designed to help communities report, track, and monitor local infrastructure problems and public facility concerns. It aims to provide a centralized system for documenting community issues and improving coordination between citizens and responsible authorities.
