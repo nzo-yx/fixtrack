@@ -1,0 +1,291 @@
+﻿@using FixTrack.Models
+@using FixTrack.Models.Enums
+@model IEnumerable<Report>
+
+@{
+    ViewData["Title"] = "Maintenance Dashboard";
+
+    var assignedCount = ViewBag.AssignedCount ?? 0;
+    var pendingCount = ViewBag.PendingVerificationCount ?? 0;
+    var inProgressCount = ViewBag.InProgressCount ?? 0;
+    var resolvedCount = ViewBag.ResolvedCount ?? 0;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/maintenance.css"
+          asp-append-version="true" />
+}
+
+<main class="maintenance-dashboard">
+
+    <div class="maintenance-container">
+
+        <!-- PAGE HEADER -->
+        <section class="maintenance-page-header">
+
+            <div>
+                <span class="maintenance-eyebrow">
+                    <i class="bi bi-tools"></i>
+                    MAINTENANCE PORTAL
+                </span>
+
+                <h1>Maintenance Dashboard</h1>
+
+                <p>
+                    Manage your assigned infrastructure concerns,
+                    conduct field inspections, and monitor repair progress.
+                </p>
+            </div>
+
+            <a asp-controller="Maintenance"
+               asp-action="Assignments"
+               class="maintenance-header-button">
+
+                <i class="bi bi-list-task"></i>
+                View All Assignments
+            </a>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="maintenance-stats-grid">
+
+            <!-- ASSIGNED -->
+            <article class="maintenance-stat-card">
+
+                <div class="maintenance-stat-top">
+                    <span class="maintenance-stat-label">
+                        Assigned Reports
+                    </span>
+
+                    <div class="maintenance-stat-icon assigned-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                </div>
+
+                <h2>@assignedCount</h2>
+
+                <p>Total reports assigned to you</p>
+
+            </article>
+
+            <!-- PENDING VERIFICATION -->
+            <article class="maintenance-stat-card">
+
+                <div class="maintenance-stat-top">
+                    <span class="maintenance-stat-label">
+                        Pending Verification
+                    </span>
+
+                    <div class="maintenance-stat-icon pending-icon">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </div>
+                </div>
+
+                <h2>@pendingCount</h2>
+
+                <p>Reports awaiting field inspection</p>
+
+            </article>
+
+            <!-- IN PROGRESS -->
+            <article class="maintenance-stat-card">
+
+                <div class="maintenance-stat-top">
+                    <span class="maintenance-stat-label">
+                        In Progress
+                    </span>
+
+                    <div class="maintenance-stat-icon progress-icon">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                </div>
+
+                <h2>@inProgressCount</h2>
+
+                <p>Reports currently being addressed</p>
+
+            </article>
+
+            <!-- RESOLVED -->
+            <article class="maintenance-stat-card">
+
+                <div class="maintenance-stat-top">
+                    <span class="maintenance-stat-label">
+                        Resolved
+                    </span>
+
+                    <div class="maintenance-stat-icon resolved-icon">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+
+                <h2>@resolvedCount</h2>
+
+                <p>Reports marked as resolved</p>
+
+            </article>
+
+        </section>
+
+        <!-- ASSIGNED REPORTS -->
+        <section class="maintenance-reports-card">
+
+            <div class="maintenance-card-header">
+
+                <div>
+                    <span class="maintenance-section-eyebrow">
+                        WORK QUEUE
+                    </span>
+
+                    <h2>My Assigned Reports</h2>
+
+                    <p>
+                        Your five most recently updated assignments.
+                    </p>
+                </div>
+
+                <a asp-controller="Maintenance"
+                   asp-action="Assignments"
+                   class="maintenance-view-all">
+
+                    View All
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="maintenance-table-wrapper">
+
+                    <table class="maintenance-table">
+
+                        <thead>
+                            <tr>
+                                <th>Tracking Number</th>
+                                <th>Concern Type</th>
+                                <th>Location</th>
+                                <th>Date Submitted</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var report in Model)
+                            {
+                                var statusClass = report.Status switch
+                                {
+                                    ReportStatus.Assigned => "maintenance-status-assigned",
+                                    ReportStatus.InProgress => "maintenance-status-progress",
+                                    ReportStatus.Resolved => "maintenance-status-resolved",
+                                    ReportStatus.Rejected => "maintenance-status-rejected",
+                                    _ => "maintenance-status-default"
+                                };
+
+                                var statusLabel = report.Status switch
+                                {
+                                    ReportStatus.InProgress => "In Progress",
+                                    _ => report.Status.ToString()
+                                };
+
+                                <tr>
+
+                                    <td>
+                                        <span class="maintenance-tracking-number">
+                                            @report.TrackingNumber
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="maintenance-category">
+                                            @(report.Category?.Name ?? "Uncategorized")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="maintenance-location">
+                                            <i class="bi bi-geo-alt"></i>
+                                            <span>@report.LandmarkOrStreet</span>
+                                        </div>
+
+                                        @if (report.PurokZone != null)
+                                        {
+                                            <small class="maintenance-zone">
+                                                @report.PurokZone.Name
+                                            </small>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="maintenance-date">
+                                            @report.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="maintenance-status-badge @statusClass">
+                                            @statusLabel
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <a asp-controller="Maintenance"
+                                           asp-action="Details"
+                                           asp-route-id="@report.Id"
+                                           class="maintenance-action-button">
+
+                                            View Details
+                                            <i class="bi bi-arrow-up-right"></i>
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="maintenance-empty-state">
+
+                    <div class="maintenance-empty-icon">
+                        <i class="bi bi-clipboard2-x"></i>
+                    </div>
+
+                    <h3>No assigned reports yet</h3>
+
+                    <p>
+                        Reports assigned by barangay officials
+                        will appear here.
+                    </p>
+
+                    <a asp-controller="Maintenance"
+                       asp-action="Assignments"
+                       class="maintenance-empty-button">
+
+                        Check Assignments
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            }
+
+        </section>
+
+        <!-- DASHBOARD FOOTNOTE -->
+        <div class="maintenance-dashboard-footer">
+            <i class="bi bi-info-circle"></i>
+            Your dashboard displays reports assigned to your maintenance account.
+        </div>
+
+    </div>
+
+</main>

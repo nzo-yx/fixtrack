@@ -1,0 +1,688 @@
+﻿@using FixTrack.Models
+@using FixTrack.Models.Enums
+@model Report
+
+@{
+    ViewData["Title"] = "Report Details";
+
+    var maintenanceWorkers = ViewBag.MaintenanceWorkers
+        as List<ApplicationUser>
+        ?? new List<ApplicationUser>();
+
+    var duplicateCandidates = ViewBag.DuplicateCandidates
+        as List<Report>
+        ?? new List<Report>();
+
+    bool hasMaintenanceFeedback =
+        Model.RecommendedHazardLevel.HasValue ||
+        !string.IsNullOrWhiteSpace(Model.VerificationFindings);
+
+    bool canManageReview =
+        Model.Status == ReportStatus.UnderReview ||
+        Model.Status == ReportStatus.Assigned ||
+        Model.Status == ReportStatus.Rejected ||
+        Model.Status == ReportStatus.Duplicate;
+
+    string GetHazardLabel(HazardLevel level)
+    {
+        return level switch
+        {
+            HazardLevel.InconvenienceOnly => "Inconvenience Only",
+            HazardLevel.RiskOfInjury => "Risk of Injury",
+            HazardLevel.NearSchoolOrHospital => "Near School or Hospital",
+            HazardLevel.BlocksTheRoad => "Blocks the Road",
+            _ => level.ToString()
+        };
+    }
+
+    string GetLocationImportanceLabel(LocationImportance? importance)
+    {
+        return importance switch
+        {
+            LocationImportance.OrdinaryResidentialArea => "Ordinary Residential Area",
+            LocationImportance.CommunityAccessRoute => "Community Access Route",
+            LocationImportance.FrequentlyUsedPublicRoadOrFacility => "Frequently Used Public Road or Facility",
+            LocationImportance.NearSchoolOrHospital => "Near School or Hospital",
+            LocationImportance.CriticalAccessRouteOrMajorPublicThoroughfare => "Critical Access Route or Major Public Thoroughfare",
+            _ => "Not classified"
+        };
+    }
+
+    int GetLocationImportancePoints(LocationImportance? importance)
+    {
+        return importance switch
+        {
+            LocationImportance.OrdinaryResidentialArea => 5,
+            LocationImportance.CommunityAccessRoute => 10,
+            LocationImportance.FrequentlyUsedPublicRoadOrFacility => 15,
+            LocationImportance.NearSchoolOrHospital => 20,
+            LocationImportance.CriticalAccessRouteOrMajorPublicThoroughfare => 25,
+            _ => 0
+        };
+    }
+
+    string GetStatusClass(ReportStatus status)
+    {
+        return "status-" + status.ToString().ToLowerInvariant();
+    }
+
+    string GetStatusLabel(ReportStatus status)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(
+            status.ToString(),
+            "(?<=[a-z])(?=[A-Z])",
+            " "
+        );
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/official.css" asp-append-version="true" />
+}
+
+<div class="container py-5 official-dashboard official-details">
+
+    <!-- Page Heading -->
+    <div class="official-dashboard-heading">
+        <div>
+            <span class="official-eyebrow">Official Portal</span>
+            <h1>Report Details</h1>
+            <p>Review the submitted infrastructure concern and its evidence.</p>
+        </div>
+
+        <a asp-controller="Official"
+           asp-action="Reports"
+           class="official-secondary-button">
+            &larr; Back to Reports
+        </a>
+    </div>
+
+    <!-- Report Header -->
+    <section class="official-detail-card official-report-header">
+        <div>
+            <span class="official-detail-label">Tracking Number</span>
+            <h2>@Model.TrackingNumber</h2>
+            <p>Submitted on @Model.CreatedAt.ToString("MMMM dd, yyyy")</p>
+        </div>
+
+        <span class="official-status-badge @GetStatusClass(Model.Status)">
+            <span class="official-status-dot"></span>
+            @GetStatusLabel(Model.Status)
+        </span>
+    </section>
+
+    <!-- Concern Information and Location -->
+    <div class="row g-4 mt-1">
+
+        <div class="col-lg-7">
+            <section class="official-detail-card h-100">
+                <div class="official-card-heading">
+                    <h3>Concern Information</h3>
+                    <p>Details provided with the resident's report.</p>
+                </div>
+
+                <div class="official-information-grid">
+                    <div class="official-information-item">
+                        <span>Category</span>
+                        <strong>@(Model.Category?.Name ?? "Uncategorized")</strong>
+                    </div>
+
+                    <div class="official-information-item">
+                        <span>Hazard Level</span>
+                        <strong>@GetHazardLabel(Model.HazardLevel)</strong>
+                    </div>
+
+                    <div class="official-information-item">
+                        <span>Location Importance</span>
+                        <strong>@GetLocationImportanceLabel(Model.LocationImportance)</strong>
+                        @if (Model.LocationImportance.HasValue)
+                        {
+                            <small>@GetLocationImportancePoints(Model.LocationImportance) priority points</small>
+                        }
+                        else
+                        {
+                            <small>Awaiting official classification</small>
+                        }
+                    </div>
+
+                    <div class="official-information-item">
+                        <span>Purok / Zone</span>
+                        <strong>@(Model.PurokZone?.Name ?? "Not specified")</strong>
+                    </div>
+
+                    <div class="official-information-item">
+                        <span>Street / Landmark</span>
+                        <strong>@Model.LandmarkOrStreet</strong>
+                    </div>
+                </div>
+
+                <div class="official-description">
+                    <span class="official-detail-label">Description</span>
+                    <p>@Model.Description</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="official-detail-card h-100">
+                <div class="official-card-heading">
+                    <h3>Reported Location</h3>
+                    <p>Geographic location of the concern.</p>
+                </div>
+
+                @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+                {
+                    <div class="official-coordinate-box">
+                        <div>
+                            <span>Latitude</span>
+                            <strong>@Model.Latitude.Value.ToString("F6")</strong>
+                        </div>
+
+                        <div>
+                            <span>Longitude</span>
+                            <strong>@Model.Longitude.Value.ToString("F6")</strong>
+                        </div>
+                    </div>
+
+                    <a href="https://www.google.com/maps?q=@Model.Latitude.Value,@Model.Longitude.Value"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="official-primary-button mt-3">
+                        View on Google Maps
+                    </a>
+                }
+                else
+                {
+                    <div class="official-empty-inline">
+                        No map coordinates were provided.
+                    </div>
+                }
+            </section>
+        </div>
+
+    </div>
+
+    <!-- Evidence Photos -->
+    <section class="official-detail-card mt-4">
+        <div class="official-card-heading official-card-heading-row">
+            <div>
+                <h3>Evidence Photos</h3>
+                <p>Photos submitted as supporting evidence.</p>
+            </div>
+
+            <span class="official-photo-count">
+                @(Model.Photos?.Count ?? 0) photo(s)
+            </span>
+        </div>
+
+        @if (Model.Photos != null && Model.Photos.Any())
+        {
+            <div class="official-evidence-grid">
+                @foreach (var photo in Model.Photos)
+                {
+                    <div class="official-evidence-item">
+                        <a href="@Url.Content(photo.FilePath)"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <img src="@Url.Content(photo.FilePath)"
+                                 alt="Report evidence photo" />
+                        </a>
+
+                        <p>@photo.FileName</p>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="official-empty-inline">
+                <strong>No evidence photos</strong>
+                <p>No photos were attached to this report.</p>
+            </div>
+        }
+    </section>
+
+    <!-- Maintenance Field Verification -->
+    <section class="official-detail-card mt-4">
+        <div class="official-card-heading">
+            <h3>Maintenance Field Verification</h3>
+            <p>
+                Review the maintenance worker's site inspection
+                and recommended hazard level.
+            </p>
+        </div>
+
+        <div class="official-information-item mb-4">
+            <span>Resident's Original Hazard Level</span>
+            <strong>@GetHazardLabel(Model.HazardLevel)</strong>
+        </div>
+
+        
+        @if (Model.ConfirmedHazardLevel.HasValue)
+        {
+            <div class="official-feedback-box official-feedback-success">
+                <strong>Officially Confirmed Hazard Level</strong>
+                <p>@GetHazardLabel(Model.ConfirmedHazardLevel.Value)</p>
+
+                @if (Model.HazardLevelConfirmedAt.HasValue)
+                {
+                    <small>
+                        Confirmed on
+                        @Model.HazardLevelConfirmedAt.Value.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+                    </small>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="official-feedback-box official-feedback-warning">
+                <strong>Awaiting Official Confirmation</strong>
+                <p>
+                    Review the maintenance findings and confirm the final hazard level.
+                </p>
+            </div>
+
+            <form asp-controller="Official"
+                  asp-action="ConfirmHazardLevel"
+                  method="post"
+                  class="official-form mt-4">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="reportId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label for="confirmedHazardLevel" class="form-label">
+                        Final Confirmed Hazard Level
+                    </label>
+
+                    <select name="confirmedHazardLevel"
+                            id="confirmedHazardLevel"
+                            class="form-select"
+                            required>
+                        <option value="">Select the final hazard level</option>
+                        <option value="1">Inconvenience Only</option>
+                        <option value="2">Risk of Injury</option>
+                        <option value="3">Near School or Hospital</option>
+                        <option value="4">Blocks the Road</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirmationRemarks" class="form-label">
+                        Confirmation Remarks (Optional)
+                    </label>
+
+                    <textarea name="remarks"
+                              id="confirmationRemarks"
+                              class="form-control"
+                              rows="3"
+                              maxlength="1000"
+                              placeholder="Explain your final assessment or any differences from the maintenance recommendation."></textarea>
+                </div>
+
+                <button type="submit" class="official-primary-button">
+                    Confirm Final Hazard Level
+                </button>
+            </form>
+        }
+
+    </section>
+
+    <!-- Tracking History -->
+    <section class="official-detail-card mt-4">
+        <div class="official-card-heading">
+            <h3>Report Tracking History</h3>
+            <p>Recorded actions and updates for this report.</p>
+        </div>
+
+        @if (Model.StatusLogs != null && Model.StatusLogs.Any())
+        {
+            <div class="official-timeline">
+                @foreach (var log in Model.StatusLogs.OrderByDescending(l => l.CreatedAt))
+                {
+                    <div class="official-timeline-item">
+                        <span class="official-timeline-dot"></span>
+
+                        <div class="official-timeline-content">
+                            <h4>@log.Action</h4>
+
+                            <span class="official-timeline-date">
+                                @log.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")
+                            </span>
+
+                            @if (!string.IsNullOrWhiteSpace(log.Remarks))
+                            {
+                                <p>@log.Remarks</p>
+                            }
+
+                            <span class="official-timeline-author">
+                                Recorded by: @(log.ChangedByUser?.FullName ?? "System")
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="official-empty-inline">
+                No tracking history available.
+            </div>
+        }
+    </section>
+
+    <!-- Assignment -->
+    @if (Model.Status == ReportStatus.UnderReview)
+    {
+        <section class="official-detail-card mt-4">
+            <div class="official-card-heading">
+                <h3>Assign for Field Verification</h3>
+                <p>
+                    Select an active maintenance worker to inspect this concern
+                    and submit field verification findings.
+                </p>
+            </div>
+
+            @if (maintenanceWorkers.Any())
+            {
+                <form asp-controller="Official"
+                      asp-action="AssignMaintenance"
+                      method="post"
+                      class="official-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="maintenanceUserId" class="form-label">
+                            Maintenance Worker
+                        </label>
+
+                        <select name="maintenanceUserId"
+                                id="maintenanceUserId"
+                                class="form-select"
+                                required>
+                            <option value="">Select a maintenance worker</option>
+
+                            @foreach (var worker in maintenanceWorkers)
+                            {
+                                <option value="@worker.Id">@worker.FullName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="remarks" class="form-label">
+                            Assignment Instructions (Optional)
+                        </label>
+
+                        <textarea name="remarks"
+                                  id="remarks"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="1000"
+                                  placeholder="Provide inspection instructions or additional information."></textarea>
+                    </div>
+
+                    <button type="submit" class="official-primary-button">
+                        Assign for Verification
+                    </button>
+                </form>
+            }
+            else
+            {
+                <div class="official-feedback-box official-feedback-warning">
+                    No active maintenance workers are currently available.
+                </div>
+            }
+        </section>
+    }
+
+    <!-- Start Review -->
+    @if (Model.Status == ReportStatus.Submitted)
+    {
+        <section class="official-detail-card mt-4">
+            <div class="official-card-heading">
+                <h3>Review This Report</h3>
+                <p>
+                    Start reviewing this infrastructure concern to check
+                    its information and supporting evidence.
+                </p>
+            </div>
+
+            <form asp-controller="Official"
+                  asp-action="StartReview"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <button type="submit" class="official-primary-button">
+                    Start Review
+                </button>
+            </form>
+        </section>
+    }
+
+    <!-- Review Decision -->
+    @if (Model.Status == ReportStatus.UnderReview)
+    {
+        <section class="official-detail-card mt-4">
+            <div class="official-card-heading">
+                <h3>Review Decision</h3>
+                <p>
+                    If the report is invalid or duplicates an existing concern,
+                    record the appropriate decision.
+                </p>
+            </div>
+
+            <!-- Reject Report -->
+            <form asp-controller="Official"
+                  asp-action="Reject"
+                  method="post"
+                  class="official-form">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="ReportId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label" for="rejectRemarks">
+                        Reason for Rejection
+                    </label>
+
+                    <textarea name="Remarks"
+                              id="rejectRemarks"
+                              class="form-control"
+                              rows="3"
+                              maxlength="1000"
+                              required
+                              placeholder="Explain why this report should be rejected."></textarea>
+                </div>
+
+                <button type="submit" class="official-danger-button">
+                    Reject Report
+                </button>
+            </form>
+
+            <div class="official-section-divider"></div>
+
+            <!-- Mark Duplicate -->
+            <form asp-controller="Official"
+                  asp-action="MarkDuplicate"
+                  method="post"
+                  id="duplicateReportForm"
+                  class="official-form">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="ReportId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label for="originalReportSearch" class="form-label">
+                        Original Report
+                    </label>
+
+                    <input type="text"
+                           id="originalReportSearch"
+                           class="form-control"
+                           list="duplicateReportOptions"
+                           placeholder="Search tracking number, category, or location..."
+                           autocomplete="off"
+                           required />
+
+                    <datalist id="duplicateReportOptions">
+                        @foreach (var candidate in duplicateCandidates)
+                        {
+                            <option value="@candidate.TrackingNumber — @(candidate.Category?.Name ?? "Uncategorized") — @candidate.LandmarkOrStreet"
+                                    data-report-id="@candidate.Id">
+                            </option>
+                        }
+                    </datalist>
+
+                    <input type="hidden"
+                           name="DuplicateOfReportId"
+                           id="duplicateOfReportId" />
+
+                    <small class="official-form-help">
+                        Search for and select the existing report that represents the same concern.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="duplicateRemarks" class="form-label">
+                        Remarks (Optional)
+                    </label>
+
+                    <textarea name="Remarks"
+                              id="duplicateRemarks"
+                              class="form-control"
+                              rows="2"
+                              maxlength="1000"
+                              placeholder="Additional information about the duplicate."></textarea>
+                </div>
+
+                <button type="submit" class="official-secondary-button">
+                    Mark as Duplicate
+                </button>
+            </form>
+        </section>
+    }
+
+    <!-- Official Review Management -->
+    <section class="official-detail-card mt-4">
+        <div class="official-card-heading official-card-heading-row">
+            <div>
+                <h3>Official Review Management</h3>
+                <p>Current decision, assignment, and official review notes.</p>
+            </div>
+
+            @if (canManageReview && !hasMaintenanceFeedback)
+            {
+                <a asp-controller="Official"
+                   asp-action="EditReview"
+                   asp-route-id="@Model.Id"
+                   class="official-primary-button">
+                    Manage Review
+                </a>
+            }
+        </div>
+
+        <div class="official-information-grid">
+            <div class="official-information-item">
+                <span>Current Decision</span>
+                <strong>@GetStatusLabel(Model.Status)</strong>
+            </div>
+
+            <div class="official-information-item">
+                <span>Assigned Maintenance Worker</span>
+                <strong>@(Model.AssignedToUser?.FullName ?? "No worker assigned")</strong>
+            </div>
+
+            @if (Model.DuplicateOfReport != null)
+            {
+                <div class="official-information-item">
+                    <span>Original Report</span>
+                    <strong>@Model.DuplicateOfReport.TrackingNumber</strong>
+                </div>
+            }
+        </div>
+
+        <div class="official-description">
+            <span class="official-detail-label">Official Review Notes</span>
+
+            @if (!string.IsNullOrWhiteSpace(Model.OfficialReviewNotes))
+            {
+                <p>@Model.OfficialReviewNotes</p>
+            }
+            else
+            {
+                <p class="official-muted-text">
+                    No official review notes have been added yet.
+                </p>
+            }
+        </div>
+
+        @if (Model.OfficialReviewEditedAt.HasValue)
+        {
+            <p class="official-last-edited">
+                Last edited:
+                @Model.OfficialReviewEditedAt.Value.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+            </p>
+        }
+
+        @if (hasMaintenanceFeedback)
+        {
+            <div class="official-feedback-box official-feedback-warning mt-3">
+                <strong>Review management locked.</strong>
+                <p>
+                    Maintenance has submitted field verification findings.
+                    Ordinary review changes and reassignment are no longer available.
+                </p>
+            </div>
+        }
+        else if (!canManageReview)
+        {
+            <div class="official-empty-inline mt-3">
+                This report is not currently eligible for review management.
+            </div>
+        }
+    </section>
+
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("originalReportSearch");
+            const hiddenId = document.getElementById("duplicateOfReportId");
+            const options = document.querySelectorAll(
+                "#duplicateReportOptions option"
+            );
+            const form = document.getElementById("duplicateReportForm");
+
+            if (!searchInput || !hiddenId || !form) return;
+
+            searchInput.addEventListener("input", function () {
+                hiddenId.value = "";
+
+                options.forEach(function (option) {
+                    if (option.value === searchInput.value) {
+                        hiddenId.value = option.dataset.reportId;
+                    }
+                });
+            });
+
+            form.addEventListener("submit", function (event) {
+                if (!hiddenId.value) {
+                    event.preventDefault();
+                    alert("Please select an existing report from the suggestions.");
+                    searchInput.focus();
+                }
+            });
+        });
+    </script>
+}

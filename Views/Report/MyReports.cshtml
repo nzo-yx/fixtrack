@@ -1,0 +1,128 @@
+﻿@using FixTrack.Models
+@using System.Text.RegularExpressions
+@model IEnumerable<Report>
+
+@{
+    ViewData["Title"] = "My Reports";
+
+    // "UnderReview" -> "Under Review", "InProgress" -> "In Progress"
+    string StatusLabel(object status) =>
+        Regex.Replace(status.ToString() ?? "", "(?<=[a-z])(?=[A-Z])", " ");
+
+    // "UnderReview" -> "status-underreview"
+    string StatusClass(object status) =>
+        "status-" + (status.ToString() ?? "").ToLowerInvariant();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet"
+          href="~/css/reports.css"
+          asp-append-version="true" />
+}
+
+<div class="container py-5">
+
+    <div class="d-flex flex-column flex-md-row
+        justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+            <h1 class="mb-2">My Reports</h1>
+            <p class="text-secondary mb-0">
+                View and monitor the infrastructure concerns you have submitted.
+            </p>
+        </div>
+
+        <a asp-controller="Report"
+           asp-action="Create"
+           class="btn btn-fixtrack">
+            + Submit New Report
+        </a>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="report-form-card rounded-4 p-5 text-center">
+
+            <h4>No reports yet</h4>
+
+            <p class="text-secondary">
+                You haven't submitted any infrastructure concerns.
+            </p>
+
+            <a asp-controller="Report"
+               asp-action="Create"
+               class="btn btn-fixtrack mt-2">
+                Submit Your First Report
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="report-form-card rounded-4 overflow-hidden">
+
+            <div class="table-responsive">
+
+                <table class="table report-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Tracking Number</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Date Submitted</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var report in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@report.Id"
+                                       class="fw-semibold text-decoration-none">
+                                        @report.TrackingNumber
+                                    </a>
+                                </td>
+
+                                <td>
+                                    @report.Category?.Name
+                                </td>
+
+                                <td>
+                                    @report.LandmarkOrStreet
+                                </td>
+
+                                <td>
+                                    @report.CreatedAt.ToString("MMM dd, yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="report-status @StatusClass(report.Status)">
+                                        @StatusLabel(report.Status)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+    <div class="mt-4">
+        <a asp-controller="Resident"
+           asp-action="Index"
+           class="text-decoration-none">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>

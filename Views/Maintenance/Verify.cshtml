@@ -1,0 +1,234 @@
+﻿@using FixTrack.Models.Enums
+@model FixTrack.ViewModels.MaintenanceVerificationViewModel
+
+@{
+    ViewData["Title"] = "Field Verification";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/maintenance.css"
+          asp-append-version="true" />
+}
+
+<div class="maintenance-page">
+    <div class="maintenance-container">
+
+        <!-- Page Header -->
+        <div class="maintenance-page-header">
+            <div>
+                <span class="maintenance-eyebrow">Maintenance Portal</span>
+                <h1>Field Verification</h1>
+                <p>
+                    Record your on-site inspection findings and recommend
+                    the actual hazard level based on your assessment.
+                </p>
+            </div>
+
+            <a asp-controller="Maintenance"
+               asp-action="Assignments"
+               class="maintenance-secondary-button">
+                <i class="bi bi-arrow-left"></i>
+                Back to Assignments
+            </a>
+        </div>
+
+        <!-- Verification Form -->
+        <section class="maintenance-detail-card maintenance-verification-form-card">
+
+            <div class="maintenance-section-heading">
+                <div class="maintenance-section-icon">
+                    <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <div>
+                    <h2>Inspection Report</h2>
+                    <p>
+                        Carefully assess the reported location and condition
+                        before submitting your findings.
+                    </p>
+                </div>
+            </div>
+
+            <form asp-controller="Maintenance"
+                  asp-action="Verify"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="ReportId" />
+
+                <div asp-validation-summary="All"
+                     class="maintenance-validation-summary">
+                </div>
+
+                <!-- Recommended Hazard Level -->
+                <div class="maintenance-form-group">
+
+                    <label asp-for="RecommendedHazardLevel"
+                           class="maintenance-form-label">
+                        Recommended Hazard Level
+                        <span class="maintenance-required">*</span>
+                    </label>
+
+                    <p class="maintenance-form-description">
+                        Select the level that best represents the actual
+                        condition observed during your site inspection.
+                    </p>
+
+                    <select asp-for="RecommendedHazardLevel"
+                            class="maintenance-form-control">
+
+                        <option value="">Select the verified hazard level</option>
+
+                        <option value="@((int)HazardLevel.InconvenienceOnly)">
+                            Inconvenience Only
+                        </option>
+
+                        <option value="@((int)HazardLevel.RiskOfInjury)">
+                            Risk of Injury
+                        </option>
+
+                        <option value="@((int)HazardLevel.NearSchoolOrHospital)">
+                            Near School or Hospital
+                        </option>
+
+                        <option value="@((int)HazardLevel.BlocksTheRoad)">
+                            Blocks the Road
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="RecommendedHazardLevel"
+                          class="maintenance-validation-message">
+                    </span>
+
+                    <div class="maintenance-hazard-guide">
+
+                        <div class="maintenance-hazard-guide-item">
+                            <span class="maintenance-hazard-number">1</span>
+                            <div>
+                                <strong>Inconvenience Only</strong>
+                                <p>Causes inconvenience but presents no significant safety risk.</p>
+                            </div>
+                        </div>
+
+                        <div class="maintenance-hazard-guide-item">
+                            <span class="maintenance-hazard-number">2</span>
+                            <div>
+                                <strong>Risk of Injury</strong>
+                                <p>May cause physical harm or create a safety hazard.</p>
+                            </div>
+                        </div>
+
+                        <div class="maintenance-hazard-guide-item">
+                            <span class="maintenance-hazard-number">3</span>
+                            <div>
+                                <strong>Near School or Hospital</strong>
+                                <p>Affects an area near an important public facility.</p>
+                            </div>
+                        </div>
+
+                        <div class="maintenance-hazard-guide-item">
+                            <span class="maintenance-hazard-number">4</span>
+                            <div>
+                                <strong>Blocks the Road</strong>
+                                <p>Obstructs road access or the movement of vehicles and pedestrians.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Inspection Findings -->
+                <div class="maintenance-form-group">
+
+                    <label asp-for="VerificationFindings"
+                           class="maintenance-form-label">
+                        Inspection Findings
+                        <span class="maintenance-required">*</span>
+                    </label>
+
+                    <p class="maintenance-form-description">
+                        Describe what you actually observed at the reported location.
+                    </p>
+
+                    <textarea asp-for="VerificationFindings"
+                              id="verificationFindings"
+                              class="maintenance-form-control maintenance-findings-textarea"
+                              rows="7"
+                              maxlength="2000"
+                              placeholder="Describe the actual condition observed, the extent of the damage, possible safety risks, and other relevant findings."></textarea>
+
+                    <div class="maintenance-form-footer">
+                        <span asp-validation-for="VerificationFindings"
+                              class="maintenance-validation-message">
+                        </span>
+
+                        <span class="maintenance-character-count"
+                              id="verificationCharacterCount">
+                            0 / 2000 characters
+                        </span>
+                    </div>
+
+                    <div class="maintenance-form-hint">
+                        Be specific and factual. Avoid assumptions or unsupported conclusions.
+                    </div>
+
+                </div>
+
+                <!-- Important Notice -->
+                <div class="maintenance-verification-notice">
+                    <i class="bi bi-info-circle-fill"></i>
+
+                    <div>
+                        <strong>Important: Official Review Required</strong>
+                        <p>
+                            Your recommended hazard level will be submitted to
+                            the barangay official for review. You cannot directly
+                            confirm the final hazard level or change the report's priority.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="maintenance-verification-actions">
+
+                    <button type="submit"
+                            class="maintenance-primary-button">
+                        <i class="bi bi-send"></i>
+                        Submit Verification
+                    </button>
+
+                    <a asp-controller="Maintenance"
+                       asp-action="Assignments"
+                       class="maintenance-secondary-button">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+        </section>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const findings = document.getElementById("verificationFindings");
+            const counter = document.getElementById("verificationCharacterCount");
+
+            if (!findings || !counter) return;
+
+            function updateCharacterCount() {
+                counter.textContent = `${findings.value.length} / 2000 characters`;
+            }
+
+            findings.addEventListener("input", updateCharacterCount);
+            updateCharacterCount();
+        });
+    </script>
+}

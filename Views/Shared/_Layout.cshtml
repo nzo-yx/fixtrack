@@ -1,0 +1,547 @@
+﻿
+@using FixTrack.Models
+@using FixTrack.Data.Seed
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    var currentUser = isAuthenticated
+        ? await UserManager.GetUserAsync(User)
+        : null;
+
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    var currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var isResident = User.IsInRole(FixTrackRoles.Resident);
+    var isOfficial = User.IsInRole(FixTrackRoles.Official);
+    var isMaintenance = User.IsInRole(FixTrackRoles.Maintenance);
+    var isAdmin = User.IsInRole(FixTrackRoles.Admin);
+
+    var dashboardController = isResident ? "Resident"
+        : isOfficial ? "Official"
+        : isMaintenance ? "Maintenance"
+        : isAdmin ? "Admin"
+        : "";
+
+    var roleName = isAdmin ? "Administrator"
+        : isOfficial ? "Barangay Official"
+        : isMaintenance ? "Maintenance Personnel"
+        : isResident ? "Resident"
+        : "User";
+
+    var isDashboard =
+        currentController == dashboardController &&
+        currentAction == "Index";
+
+    // Official Reports dropdown
+    var isOfficialReportsList =
+        currentController == "Official" &&
+        currentAction == "Reports";
+
+    var selectedReportStatus =
+        ViewBag.SelectedReportStatus as string ?? "";
+
+    var officialReportFilters = new[]
+    {
+        (Label: "Awaiting review", Status: (string?)null, Key: "Pending", Icon: "bi-inbox"),
+        (Label: "Submitted", Status: (string?)"Submitted", Key: "Submitted", Icon: "bi-send"),
+        (Label: "Under Review", Status: (string?)"UnderReview", Key: "UnderReview", Icon: "bi-search"),
+        (Label: "Assigned", Status: (string?)"Assigned", Key: "Assigned", Icon: "bi-person-check"),
+        (Label: "In Progress", Status: (string?)"InProgress", Key: "InProgress", Icon: "bi-tools"),
+        (Label: "Resolved", Status: (string?)"Resolved", Key: "Resolved", Icon: "bi-check2-circle")
+    };
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - FixTrack</title>
+
+    <meta name="description"
+          content="FixTrack - Report it. Prioritize it. Fix it." />
+
+    <!-- INITIALIZE THEME BEFORE CSS LOADS -->
+    <script>
+        (function () {
+            const storageKey = "fixtrack-theme";
+            let theme = "light";
+
+            try {
+                const savedTheme = localStorage.getItem(storageKey);
+
+                if (savedTheme === "light" || savedTheme === "dark") {
+                    theme = savedTheme;
+                } else if (
+                    window.matchMedia &&
+                    window.matchMedia("(prefers-color-scheme: dark)").matches
+                ) {
+                    theme = "dark";
+                }
+            }
+            catch (error) {
+                console.warn("Theme preference unavailable.");
+            }
+
+            document.documentElement.setAttribute("data-theme", theme);
+            document.documentElement.setAttribute("data-bs-theme", theme);
+        })();
+    </script>
+
+    <!-- STYLESHEETS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/fixtrack.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/auth.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/navigation.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+
+    <!-- HORIZONTAL NAVIGATION -->
+    <header class="fixtrack-header">
+        <nav class="navbar navbar-expand-lg fixtrack-navbar">
+            <div class="container-fluid px-3 px-lg-5">
+
+                <!-- BRAND -->
+                <a class="navbar-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <img src="~/images/fixtrack-logo-light.png"
+                         class="fixtrack-logo logo-light"
+                         alt="FixTrack Logo" />
+
+                    <img src="~/images/fixtrack-logo-dark.png"
+                         class="fixtrack-logo logo-dark"
+                         alt="FixTrack Logo" />
+                </a>
+
+                <!-- MOBILE NAVIGATION TOGGLE -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#fixtrackNavigation"
+                        aria-controls="fixtrackNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse"
+                     id="fixtrackNavigation">
+
+                    <!-- CENTER NAVIGATION -->
+                    <ul class="navbar-nav mx-auto align-items-lg-center">
+
+                        @if (!isAuthenticated)
+                        {
+                            <!-- HOME -->
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="Index"
+                                   data-section-link="home">
+                                    Home
+                                </a>
+                            </li>
+
+                            <!-- SEARCH REPORTS -->
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Home" && currentAction == "Search" ? "active" : "")"
+                                   asp-controller="Home"
+                                   asp-action="Search"
+                                   data-section-link="searchButton">
+                                    Search Reports
+                                </a>
+                            </li>
+
+                            <!-- HOW IT WORKS -->
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="Index"
+                                   asp-fragment="how-it-works"
+                                   data-section-link="how-it-works">
+                                    How it works
+                                </a>
+                            </li>
+
+                            <!-- ABOUT US -->
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="Index"
+                                   asp-fragment="about"
+                                   data-section-link="about">
+                                    About us
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- DASHBOARD -->
+                            <li class="nav-item">
+                                <a class="nav-link @(isDashboard ? "active" : "")"
+                                   asp-controller="@dashboardController"
+                                   asp-action="Index">
+                                    Dashboard
+                                </a>
+                            </li>
+
+                            <!-- RESIDENT NAVIGATION -->
+                            @if (isResident)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Report" && currentAction == "Create" ? "active" : "")"
+                                       asp-controller="Report"
+                                       asp-action="Create">
+                                        Submit Report
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Report" && (currentAction == "MyReports" || currentAction == "Details" || currentAction == "Edit") ? "active" : "")"
+                                       asp-controller="Report"
+                                       asp-action="MyReports">
+                                        My Reports
+                                    </a>
+                                </li>
+                            }
+
+                            <!-- OFFICIAL NAVIGATION -->
+                            @if (isOfficial)
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle @(isOfficialReportsList ? "active" : "")"
+                                       href="#"
+                                       id="officialReportsDropdown"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        Reports
+                                    </a>
+
+                                    <ul class="dropdown-menu official-reports-menu"
+                                        aria-labelledby="officialReportsDropdown">
+
+                                        @foreach (var filter in officialReportFilters)
+                                        {
+                                            var isActiveFilter =
+                                                isOfficialReportsList &&
+                                                selectedReportStatus == filter.Key;
+
+                                            <li>
+                                                <a class="dropdown-item official-report-filter @(isActiveFilter ? "active" : "")"
+                                                   asp-controller="Official"
+                                                   asp-action="Reports"
+                                                   asp-route-status="@filter.Status"
+                                                   aria-current="@(isActiveFilter ? "page" : null)">
+
+                                                    <i class="bi @filter.Icon"></i>
+                                                    @filter.Label
+                                                </a>
+                                            </li>
+
+                                            @if (filter.Key == "Pending")
+                                            {
+                                                <li>
+                                                    <hr class="dropdown-divider" />
+                                                </li>
+                                            }
+                                        }
+                                    </ul>
+                                </li>
+                            }
+
+                            <!-- MAINTENANCE NAVIGATION -->
+                            @if (isMaintenance)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Maintenance" && (currentAction == "Assignments" || currentAction == "Details" || currentAction == "Verify") ? "active" : "")"
+                                       asp-controller="Maintenance"
+                                       asp-action="Assignments">
+                                        My Assignments
+                                    </a>
+                                </li>
+                            }
+                        }
+
+                    </ul>
+
+                    <!-- RIGHT SIDE ACTIONS -->
+                    <div class="navbar-actions">
+
+                        <!-- THEME TOGGLE -->
+                        <button type="button"
+                                id="themeToggle"
+                                class="theme-toggle"
+                                aria-label="Switch to dark mode"
+                                title="Toggle theme">
+
+                            <span id="themeIcon" aria-hidden="true">☾</span>
+                        </button>
+
+                        @if (isAuthenticated)
+                        {
+                            <!-- ACCOUNT DROPDOWN -->
+                            <div class="dropdown account-dropdown">
+
+                                <button class="btn account-dropdown-toggle dropdown-toggle"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+
+                                    <span>Account</span>
+                                    <i class="bi bi-person-circle"></i>
+                                </button>
+
+                                <ul class="dropdown-menu dropdown-menu-end">
+
+                                    <li class="account-dropdown-header">
+                                        <strong>
+                                            @(currentUser?.FullName ?? "User")
+                                        </strong>
+                                        <small>@roleName</small>
+                                    </li>
+
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="@dashboardController"
+                                           asp-action="Index">
+                                            <i class="bi bi-grid-1x2"></i>
+                                            Dashboard
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+
+                                    <li class="px-2">
+                                        <form asp-controller="Account"
+                                              asp-action="Logout"
+                                              method="post">
+
+                                            <button type="submit"
+                                                    class="dropdown-item account-logout">
+                                                <i class="bi bi-box-arrow-right"></i>
+                                                Sign out
+                                            </button>
+
+                                        </form>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="account-actions">
+
+                                <a asp-controller="Account"
+                                   asp-action="Login"
+                                   class="btn btn-login">
+                                    Sign in
+                                </a>
+
+                                <a asp-controller="Account"
+                                   asp-action="Register"
+                                   class="btn btn-account">
+                                    Get started
+                                </a>
+
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="container-fluid px-3 px-lg-5 pt-3">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
+
+                    @TempData["SuccessMessage"]
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show"
+                     role="alert">
+
+                    @TempData["ErrorMessage"]
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+                </div>
+            }
+
+        </div>
+
+        @RenderBody()
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="fixtrack-footer">
+        <div class="container-fluid px-3 px-lg-5">
+
+            <div class="footer-content">
+
+                <div>
+                    <strong>FixTrack</strong>
+                    <p>Report it. Prioritize it. Fix it.</p>
+                </div>
+
+                <span>
+                    © @DateTime.Now.Year FixTrack.
+                    All rights reserved.
+                </span>
+
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/fixtrack-theme.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- HOMEPAGE SCROLL-BASED PUBLIC NAVIGATION -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const sectionLinks = document.querySelectorAll(
+                "[data-section-link]"
+            );
+
+            // Scroll highlighting is only active when homepage
+            // section targets are present on the current page.
+            if (!sectionLinks.length) return;
+
+            const sections = Array.from(sectionLinks)
+                .map(link => ({
+                    link: link,
+                    section: document.getElementById(
+                        link.dataset.sectionLink
+                    )
+                }))
+                .filter(item => item.section !== null);
+
+            if (!sections.length) return;
+
+            function updateActiveNavigation() {
+
+                const activationPoint = window.innerHeight * 0.40;
+                let activeSection = null;
+
+                sections.forEach(item => {
+
+                    const sectionTop =
+                        item.section.getBoundingClientRect().top;
+
+                    if (sectionTop <= activationPoint) {
+                        activeSection = item;
+                    }
+                });
+
+                // Default to Home before the first activation point.
+                if (!activeSection) {
+                    activeSection = sections.find(
+                        item =>
+                            item.link.dataset.sectionLink === "home"
+                    );
+                }
+
+                sectionLinks.forEach(link => {
+                    link.classList.toggle(
+                        "active",
+                        activeSection !== null &&
+                        link === activeSection.link
+                    );
+                });
+            }
+
+            let ticking = false;
+
+            function requestNavigationUpdate() {
+
+                if (ticking) return;
+
+                ticking = true;
+
+                window.requestAnimationFrame(function () {
+                    updateActiveNavigation();
+                    ticking = false;
+                });
+            }
+
+            window.addEventListener(
+                "scroll",
+                requestNavigationUpdate,
+                { passive: true }
+            );
+
+            window.addEventListener(
+                "resize",
+                requestNavigationUpdate
+            );
+
+            updateActiveNavigation();
+        });
+    </script>
+
+</body>
+</html>

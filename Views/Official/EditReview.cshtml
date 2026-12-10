@@ -1,0 +1,311 @@
+﻿@model FixTrack.ViewModels.EditOfficialReviewViewModel
+@using FixTrack.Models.Enums
+
+@{
+    ViewData["Title"] = "Manage Official Review";
+
+    var workers = ViewBag.MaintenanceWorkers
+        as List<FixTrack.Models.ApplicationUser>
+        ?? new List<FixTrack.Models.ApplicationUser>();
+
+    var duplicateCandidates = ViewBag.DuplicateCandidates
+        as List<FixTrack.Models.Report>
+        ?? new List<FixTrack.Models.Report>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/official.css" asp-append-version="true" />
+}
+
+<div class="container py-5 official-dashboard official-review-edit">
+
+    <div class="official-dashboard-heading">
+        <div>
+            <span class="official-eyebrow">Official Portal</span>
+            <h1>Review Management</h1>
+            <p>
+                Update the review decision, maintenance assignment,
+                location classification, and official notes.
+                All changes will be recorded in the report history.
+            </p>
+        </div>
+
+        <a asp-controller="Official"
+           asp-action="Details"
+           asp-route-id="@Model.ReportId"
+           class="official-secondary-button">
+            &larr; Back to Report
+        </a>
+    </div>
+
+    <div class="official-feedback-box official-feedback-info mb-4">
+        <strong>Review editing policy</strong>
+        <p>
+            You may revise the review decision or change the assigned
+            maintenance worker before field verification is submitted.
+            Once maintenance submits inspection findings, ordinary
+            review editing is locked.
+        </p>
+    </div>
+
+    <section class="official-detail-card">
+
+        <form asp-controller="Official"
+              asp-action="EditReview"
+              method="post"
+              class="official-form">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="ReportId" />
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-4">
+            </div>
+
+            <!-- Review Decision -->
+            <div class="official-edit-section">
+                <div class="official-edit-section-heading">
+                    <span class="official-edit-step">01</span>
+                    <div>
+                        <h3>Review Decision</h3>
+                        <p>Choose the current official decision for this report.</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Decision" class="form-label">
+                        Current Decision
+                    </label>
+
+                    <select asp-for="Decision" class="form-select" required>
+                        <option value="UnderReview">Under Review</option>
+                        <option value="Assigned">Assigned for Field Verification</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Duplicate">Duplicate</option>
+                    </select>
+
+                    <span asp-validation-for="Decision"
+                          class="text-danger small"></span>
+
+                    <small class="official-form-help">
+                        Select Under Review to reopen a mistaken rejection
+                        or duplicate decision.
+                    </small>
+                </div>
+            </div>
+
+            <div class="official-section-divider"></div>
+
+            <!-- Maintenance Assignment -->
+            <div class="official-edit-section">
+                <div class="official-edit-section-heading">
+                    <span class="official-edit-step">02</span>
+                    <div>
+                        <h3>Maintenance Assignment</h3>
+                        <p>Assign or change the worker responsible for field verification.</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AssignedToUserId" class="form-label">
+                        Maintenance Worker
+                    </label>
+
+                    <select asp-for="AssignedToUserId" class="form-select">
+                        <option value="">No worker assigned</option>
+
+                        @foreach (var worker in workers)
+                        {
+                            <option value="@worker.Id">
+                                @worker.FullName
+                            </option>
+                        }
+                    </select>
+
+                    <small class="official-form-help">
+                        A worker is required when the decision is Assigned.
+                        Changing the worker will be recorded in the report history.
+                    </small>
+                </div>
+            </div>
+
+            <div class="official-section-divider"></div>
+
+            <!-- Duplicate Information -->
+            <div class="official-edit-section">
+                <div class="official-edit-section-heading">
+                    <span class="official-edit-step">03</span>
+                    <div>
+                        <h3>Duplicate Information</h3>
+                        <p>Identify the original report if this concern is a duplicate.</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DuplicateOfReportId" class="form-label">
+                        Original Report
+                    </label>
+
+                    <select asp-for="DuplicateOfReportId" class="form-select">
+                        <option value="">Select an original report</option>
+
+                        @foreach (var candidate in duplicateCandidates)
+                        {
+                            <option value="@candidate.Id">
+                                @candidate.TrackingNumber —
+                                @(candidate.Category?.Name ?? "Uncategorized") —
+                                @candidate.LandmarkOrStreet
+                            </option>
+                        }
+                    </select>
+
+                    <small class="official-form-help">
+                        Required only when the decision is Duplicate.
+                    </small>
+                </div>
+            </div>
+
+            <div class="official-section-divider"></div>
+
+            <!-- Location Importance -->
+            <div class="official-edit-section">
+                <div class="official-edit-section-heading">
+                    <span class="official-edit-step">04</span>
+                    <div>
+                        <h3>Location Importance</h3>
+                        <p>
+                            Classify the importance of the affected location
+                            based on its accessibility and community impact.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="LocationImportance" class="form-label">
+                        Location Classification
+                    </label>
+
+                    <select asp-for="LocationImportance" class="form-select">
+                        <option value="">
+                            Select location importance
+                        </option>
+
+                        <option value="@((int)LocationImportance.OrdinaryResidentialArea)">
+                            Ordinary Residential Area
+                        </option>
+
+                        <option value="@((int)LocationImportance.CommunityAccessRoute)">
+                            Community Access Route
+                        </option>
+
+                        <option value="@((int)LocationImportance.FrequentlyUsedPublicRoadOrFacility)">
+                            Frequently Used Public Road or Facility
+                        </option>
+
+                        <option value="@((int)LocationImportance.NearSchoolOrHospital)">
+                            Near School or Hospital
+                        </option>
+
+                        <option value="@((int)LocationImportance.CriticalAccessRouteOrMajorPublicThoroughfare)">
+                            Critical Access Route or Major Public Thoroughfare
+                        </option>
+                    </select>
+
+                    <span asp-validation-for="LocationImportance"
+                          class="text-danger small"></span>
+
+                    <small class="official-form-help">
+                        Select the classification based on your assessment
+                        of the location. This contributes up to 25 points
+                        to the report's calculated priority score.
+                    </small>
+                </div>
+            </div>
+
+            <div class="official-section-divider"></div>
+
+            <!-- Official Review Notes -->
+            <div class="official-edit-section">
+                <div class="official-edit-section-heading">
+                    <span class="official-edit-step">05</span>
+                    <div>
+                        <h3>Official Review Notes</h3>
+                        <p>Record the official assessment and observations.</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="OfficialReviewNotes" class="form-label">
+                        Review Notes
+                    </label>
+
+                    <textarea asp-for="OfficialReviewNotes"
+                              class="form-control"
+                              rows="6"
+                              maxlength="2000"
+                              placeholder="Enter the official assessment, observations, and review notes."></textarea>
+
+                    <span asp-validation-for="OfficialReviewNotes"
+                          class="text-danger small"></span>
+
+                    <small class="official-form-help">
+                        Maximum 2,000 characters.
+                    </small>
+                </div>
+            </div>
+
+            <div class="official-section-divider"></div>
+
+            <!-- Reason for Changes -->
+            <div class="official-edit-section">
+                <div class="official-edit-section-heading">
+                    <span class="official-edit-step">06</span>
+                    <div>
+                        <h3>Reason for Changes</h3>
+                        <p>Explain why the existing review information is being changed.</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ChangeReason" class="form-label">
+                        Explanation <span class="text-danger">*</span>
+                    </label>
+
+                    <textarea asp-for="ChangeReason"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              required
+                              placeholder="Explain why this decision, assignment, location classification, or review is being changed."></textarea>
+
+                    <span asp-validation-for="ChangeReason"
+                          class="text-danger small"></span>
+
+                    <small class="official-form-help">
+                        This explanation will be included in the report history.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="official-edit-actions">
+                <a asp-controller="Official"
+                   asp-action="Details"
+                   asp-route-id="@Model.ReportId"
+                   class="official-secondary-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="official-primary-button">
+                    Save Review Changes
+                </button>
+            </div>
+
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,450 @@
+﻿@using FixTrack.Models
+@using FixTrack.Models.Enums
+@model Report
+
+@{
+    ViewData["Title"] = "Report Details";
+
+    var hasCoordinates = Model.Latitude.HasValue && Model.Longitude.HasValue;
+
+    var mapUrl = hasCoordinates
+        ? $"https://www.google.com/maps?q={Model.Latitude.Value},{Model.Longitude.Value}"
+        : null;
+
+    string GetHazardLabel(HazardLevel level)
+    {
+        return level switch
+        {
+            HazardLevel.InconvenienceOnly => "Inconvenience Only",
+            HazardLevel.RiskOfInjury => "Risk of Injury",
+            HazardLevel.NearSchoolOrHospital => "Near School or Hospital",
+            HazardLevel.BlocksTheRoad => "Blocks the Road",
+            _ => level.ToString()
+        };
+    }
+
+    var statusClass = Model.Status switch
+    {
+        ReportStatus.Assigned => "maintenance-status-assigned",
+        ReportStatus.InProgress => "maintenance-status-progress",
+        ReportStatus.Resolved => "maintenance-status-resolved",
+        ReportStatus.Rejected => "maintenance-status-rejected",
+        _ => "maintenance-status-default"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/maintenance.css"
+          asp-append-version="true" />
+}
+
+<div class="maintenance-page">
+    <div class="maintenance-container">
+
+        <!-- Page Header -->
+        <div class="maintenance-page-header">
+            <div>
+                <span class="maintenance-eyebrow">Maintenance Portal</span>
+                <h1>Report Details</h1>
+                <p>
+                    Review the reported concern, inspect its evidence,
+                    and check its field verification history.
+                </p>
+            </div>
+
+            <a asp-controller="Maintenance"
+               asp-action="Assignments"
+               class="maintenance-secondary-button">
+                <i class="bi bi-arrow-left"></i>
+                Back to Assignments
+            </a>
+        </div>
+
+        <!-- Report Overview -->
+        <section class="maintenance-detail-card">
+
+            <div class="maintenance-detail-header">
+                <div>
+                    <span class="maintenance-detail-label">Tracking Number</span>
+                    <h2>@Model.TrackingNumber</h2>
+                </div>
+
+                <span class="maintenance-status-badge @statusClass">
+                    @Model.Status
+                </span>
+            </div>
+
+            <div class="maintenance-detail-grid">
+
+                <div class="maintenance-detail-item">
+                    <span>Category</span>
+                    <strong>
+                        @(Model.Category?.Name ?? "Not specified")
+                    </strong>
+                </div>
+
+                <div class="maintenance-detail-item">
+                    <span>Date Submitted</span>
+                    <strong>
+                        @Model.CreatedAt.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+                    </strong>
+                </div>
+
+                <div class="maintenance-detail-item">
+                    <span>Purok / Zone</span>
+                    <strong>
+                        @(Model.PurokZone?.Name ?? "Not specified")
+                    </strong>
+                </div>
+
+                <div class="maintenance-detail-item">
+                    <span>Resident's Original Hazard Level</span>
+                    <strong>
+                        @GetHazardLabel(Model.HazardLevel)
+                    </strong>
+                </div>
+
+                <div class="maintenance-detail-item maintenance-detail-full">
+                    <span>Street / Landmark</span>
+                    <strong>
+                        @Model.LandmarkOrStreet
+                    </strong>
+                </div>
+
+                <div class="maintenance-detail-item maintenance-detail-full">
+                    <span>Report Description</span>
+                    <p class="maintenance-description">
+                        @Model.Description
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Reported Location -->
+        <section class="maintenance-detail-card">
+
+            <div class="maintenance-section-heading">
+                <div class="maintenance-section-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <div>
+                    <h2>Reported Location</h2>
+                    <p>Location information provided with the report.</p>
+                </div>
+            </div>
+
+            <div class="maintenance-location-panel">
+                <div>
+                    <span class="maintenance-detail-label">Reported Address</span>
+                    <strong>@Model.LandmarkOrStreet</strong>
+
+                    @if (Model.PurokZone != null)
+                    {
+                        <span class="maintenance-location-zone">
+                            @Model.PurokZone.Name
+                        </span>
+                    }
+                </div>
+
+                @if (hasCoordinates)
+                {
+                    <div class="maintenance-coordinate-info">
+                        <span class="maintenance-detail-label">Coordinates</span>
+                        <strong>
+                            @Model.Latitude, @Model.Longitude
+                        </strong>
+
+                        <a href="@mapUrl"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="maintenance-primary-button">
+                            <i class="bi bi-map"></i>
+                            Open in Google Maps
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="maintenance-location-notice">
+                        <i class="bi bi-info-circle"></i>
+                        No map coordinates were provided. Use the street
+                        or landmark description to locate the concern.
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Evidence Photos -->
+        <section class="maintenance-detail-card">
+
+            <div class="maintenance-section-heading">
+                <div class="maintenance-section-icon">
+                    <i class="bi bi-images"></i>
+                </div>
+                <div>
+                    <h2>Evidence Photos</h2>
+                    <p>
+                        Photos attached to document the reported concern.
+                    </p>
+                </div>
+
+                <span class="maintenance-count-badge">
+                    @(Model.Photos?.Count ?? 0) photo(s)
+                </span>
+            </div>
+
+            @if (Model.Photos != null && Model.Photos.Any())
+            {
+                <div class="maintenance-photo-grid">
+                    @foreach (var photo in Model.Photos)
+                    {
+                        <div class="maintenance-photo-item">
+
+                            <a href="@photo.FilePath"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="maintenance-photo-link">
+
+                                <img src="@photo.FilePath"
+                                     alt="Report evidence photo"
+                                     loading="lazy" />
+                            </a>
+
+                            <div class="maintenance-photo-caption">
+                                <span>
+                                    <i class="bi bi-image"></i>
+                                    Report evidence
+                                </span>
+
+                                @if (photo.IsAfterRepair)
+                                {
+                                    <span class="maintenance-photo-after">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        After repair
+                                    </span>
+                                }
+                            </div>
+
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="maintenance-inline-empty">
+                    <i class="bi bi-image"></i>
+                    <p>No evidence photos are attached to this report.</p>
+                </div>
+            }
+        </section>
+
+        <!-- Field Verification -->
+        <section class="maintenance-detail-card">
+
+            <div class="maintenance-section-heading">
+                <div class="maintenance-section-icon">
+                    <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <div>
+                    <h2>Field Verification</h2>
+                    <p>
+                        Inspection findings submitted by maintenance personnel.
+                    </p>
+                </div>
+            </div>
+
+            @if (Model.RecommendedHazardLevel.HasValue)
+            {
+                <div class="maintenance-verification-result">
+
+                    <div class="maintenance-verification-heading">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Verification Submitted
+                    </div>
+
+                    <div class="maintenance-detail-item">
+                        <span>Recommended Hazard Level</span>
+                        <strong>
+                            @GetHazardLabel(Model.RecommendedHazardLevel.Value)
+                        </strong>
+                    </div>
+
+                    <div class="maintenance-detail-item">
+                        <span>Inspection Findings</span>
+                        <p class="maintenance-description">
+                            @Model.VerificationFindings
+                        </p>
+                    </div>
+
+                    @if (Model.VerifiedAt.HasValue)
+                    {
+                        <div class="maintenance-detail-item">
+                            <span>Verification Date</span>
+                            <strong>
+                                @Model.VerifiedAt.Value.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+                            </strong>
+                        </div>
+                    }
+
+                    <div class="maintenance-verification-notice">
+                        <i class="bi bi-info-circle"></i>
+                        Your field verification has been submitted.
+                        Await official review and hazard-level confirmation.
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="maintenance-inline-empty">
+                    <i class="bi bi-clipboard2-x"></i>
+                    <p>
+                        Field verification has not yet been submitted.
+                    </p>
+                </div>
+            }
+        </section>
+
+        <!-- Tracking History -->
+        <section class="maintenance-detail-card">
+
+            <div class="maintenance-section-heading">
+                <div class="maintenance-section-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <h2>Tracking History</h2>
+                    <p>
+                        Recorded actions and updates for this report.
+                    </p>
+                </div>
+            </div>
+
+            @if (Model.StatusLogs != null && Model.StatusLogs.Any())
+            {
+                <div class="maintenance-history-list">
+
+                    @foreach (var log in Model.StatusLogs.OrderByDescending(x => x.CreatedAt))
+                    {
+                        <div class="maintenance-history-item">
+
+                            <div class="maintenance-history-marker">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+
+                            <div class="maintenance-history-content">
+                                <strong>@log.Action</strong>
+
+                                @if (!string.IsNullOrWhiteSpace(log.Remarks))
+                                {
+                                    <p>@log.Remarks</p>
+                                }
+
+                                <span>
+                                    <i class="bi bi-calendar3"></i>
+                                    @log.CreatedAt.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+                                </span>
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="maintenance-inline-empty">
+                    <i class="bi bi-clock-history"></i>
+                    <p>No tracking history is available yet.</p>
+                </div>
+            }
+        </section>
+
+        
+        <!-- Page Actions -->
+        <div class="maintenance-detail-actions">
+
+            @if (Model.Status == ReportStatus.Assigned &&
+                 !Model.RecommendedHazardLevel.HasValue)
+            {
+                <a asp-controller="Maintenance"
+                   asp-action="Verify"
+                   asp-route-id="@Model.Id"
+                   class="maintenance-primary-button">
+                    <i class="bi bi-clipboard-check"></i>
+                    Submit Field Verification
+                </a>
+            }
+
+            @if (Model.Status == ReportStatus.Assigned &&
+                 Model.RecommendedHazardLevel.HasValue &&
+                 !Model.ConfirmedHazardLevel.HasValue)
+            {
+                <div class="maintenance-verification-notice">
+                    <i class="bi bi-hourglass-split"></i>
+                    Field verification submitted. Waiting for official
+                    hazard-level confirmation before work can begin.
+                </div>
+            }
+
+            @if (Model.Status == ReportStatus.Assigned &&
+                 Model.RecommendedHazardLevel.HasValue &&
+                 Model.ConfirmedHazardLevel.HasValue)
+            {
+                <form asp-controller="Maintenance"
+                      asp-action="StartWork"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit"
+                            class="maintenance-primary-button"
+                            onclick="return confirm('Are you sure you want to start maintenance work on this report?');">
+                        <i class="bi bi-tools"></i>
+                        Start Maintenance Work
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == ReportStatus.InProgress &&
+     !Model.CompletionSubmittedAt.HasValue)
+            {
+                <div class="maintenance-verification-notice">
+                    <i class="bi bi-tools"></i>
+                    Maintenance work in progress. Submit the completion details
+                    once the repair has been finished.
+                </div>
+
+                <a asp-controller="Maintenance"
+                   asp-action="Complete"
+                   asp-route-id="@Model.Id"
+                   class="maintenance-primary-button">
+                    <i class="bi bi-check-circle"></i>
+                    Submit Repair Completion
+                </a>
+            }
+            else if (Model.Status == ReportStatus.InProgress &&
+                     Model.CompletionSubmittedAt.HasValue)
+            {
+                <div class="maintenance-verification-notice">
+                    <i class="bi bi-hourglass-split"></i>
+                    Repair completion submitted. Waiting for official review.
+                </div>
+            }
+
+            <a asp-controller="Maintenance"
+               asp-action="Assignments"
+               class="maintenance-secondary-button">
+                <i class="bi bi-arrow-left"></i>
+                Back to Assignments
+            </a>
+
+        </div>
+
+
+    </div>
+</div>

@@ -1,0 +1,330 @@
+﻿@using FixTrack.Models
+@using FixTrack.Models.Enums
+@model FixTrack.ViewModels.CreateReportViewModel
+
+@{
+    ViewData["Title"] = "Edit Report";
+    var reportId = ViewContext.RouteData.Values["id"];
+
+    var existingPhotos =
+        ViewBag.ExistingPhotos as IEnumerable<ReportPhoto>
+        ?? Enumerable.Empty<ReportPhoto>();
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/reports.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-4">
+        <h2 class="mb-1">Edit Report</h2>
+        <p class="text-muted mb-0">
+            Update the information you submitted for your infrastructure concern.
+        </p>
+    </div>
+
+    <div class="card report-form-card">
+        <div class="card-body p-4">
+
+            <form asp-action="Edit"
+                  asp-route-id="@reportId"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="report-form">
+
+                @Html.AntiForgeryToken()
+
+                <!-- VALIDATION SUMMARY -->
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- CATEGORY -->
+                <div class="mb-3">
+                    <label asp-for="CategoryId" class="form-label">
+                        Concern Category
+                    </label>
+
+                    <select asp-for="CategoryId"
+                            asp-items="Model.Categories"
+                            class="form-select">
+                        <option value="">Select a category</option>
+                    </select>
+
+                    <span asp-validation-for="CategoryId"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <!-- HAZARD LEVEL -->
+                <div class="mb-3">
+                    <label asp-for="HazardLevel" class="form-label">
+                        Hazard Level
+                    </label>
+
+                    <select asp-for="HazardLevel"
+                            asp-items="Html.GetEnumSelectList<HazardLevel>()"
+                            class="form-select">
+                        <option value="">Select hazard level</option>
+                    </select>
+
+                    <span asp-validation-for="HazardLevel"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <!-- PUROK / ZONE -->
+                <div class="mb-3">
+                    <label asp-for="PurokZoneId" class="form-label">
+                        Purok / Zone (Optional)
+                    </label>
+
+                    <select asp-for="PurokZoneId"
+                            asp-items="Model.PurokZones"
+                            class="form-select">
+                        <option value="">Select Purok / Zone</option>
+                    </select>
+
+                    <span asp-validation-for="PurokZoneId"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <!-- STREET / LANDMARK -->
+                <div class="mb-3">
+                    <label asp-for="LandmarkOrStreet" class="form-label">
+                        Street / Landmark
+                    </label>
+
+                    <input asp-for="LandmarkOrStreet"
+                           class="form-control"
+                           placeholder="Enter the street or nearby landmark" />
+
+                    <span asp-validation-for="LandmarkOrStreet"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <!-- LOCATION MAP -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Pin the Location of the Concern
+                    </label>
+
+                    <p class="text-muted small">
+                        Click on the map or drag the marker to identify the exact location.
+                    </p>
+
+                    <div id="reportLocationMap"
+                         style="height: 350px; width: 100%; border-radius: 12px;">
+                    </div>
+
+                    <input asp-for="Latitude" type="hidden" />
+                    <input asp-for="Longitude" type="hidden" />
+
+                    <span asp-validation-for="Latitude"
+                          class="text-danger d-block"></span>
+
+                    <span asp-validation-for="Longitude"
+                          class="text-danger d-block"></span>
+                </div>
+
+
+                <!-- DESCRIPTION -->
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">
+                        Description of Concern
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Describe the infrastructure concern..."></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+
+                    <small class="text-muted">
+                        Minimum 10 characters and maximum 2,000 characters.
+                    </small>
+                </div>
+
+                <!-- PREVIOUSLY SUBMITTED PHOTOS -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Previously Submitted Photos
+                    </label>
+
+                    @if (existingPhotos.Any())
+                    {
+                        <div class="existing-photos-grid">
+                            @foreach (var photo in existingPhotos)
+                            {
+                                <div class="existing-photo-item">
+                                    <img src="@Url.Content(photo.FilePath)"
+                                         alt="Previously submitted report photo"
+                                         class="existing-report-photo" />
+
+                                    <div class="existing-photo-caption">
+                                        <span>@photo.FileName</span>
+                                        <small>Already submitted</small>
+
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="RemovePhotoIds"
+                                                   value="@photo.Id"
+                                                   id="removePhoto_@photo.Id" />
+
+                                            <label class="form-check-label text-danger"
+                                                   for="removePhoto_@photo.Id">
+                                                Remove this photo
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">
+                            No photos have been attached to this report yet.
+                        </p>
+                    }
+
+                    <small class="text-muted d-block mt-2">
+                        Previously uploaded photos will be retained when you save changes.
+                    </small>
+                </div>
+
+                <!-- ADDITIONAL PHOTOS -->
+                <div class="mb-4">
+                    <label asp-for="Photos" class="form-label">
+                        Add More Evidence Photos (Optional)
+                    </label>
+
+                    <input asp-for="Photos"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           multiple />
+
+                    <span asp-validation-for="Photos"
+                          class="text-danger">
+                    </span>
+
+                    <small class="text-muted d-block mt-2">
+                        You can add JPG, PNG, or WEBP images.
+                        Maximum 5 MB per photo and 3 photos total,
+                        including previously uploaded photos.
+                    </small>
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        Save Changes
+                    </button>
+
+                    <a asp-action="Details"
+                       asp-route-id="@reportId"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const latitudeInput = document.getElementById("Latitude");
+            const longitudeInput = document.getElementById("Longitude");
+
+            const savedLatitude = parseFloat(latitudeInput.value);
+            const savedLongitude = parseFloat(longitudeInput.value);
+
+            const hasSavedLocation =
+                Number.isFinite(savedLatitude) &&
+                Number.isFinite(savedLongitude);
+
+            const defaultLocation = [10.3157, 123.8854];
+
+            const initialLocation = hasSavedLocation
+                ? [savedLatitude, savedLongitude]
+                : defaultLocation;
+
+            const map = L.map("reportLocationMap").setView(
+                initialLocation,
+                hasSavedLocation ? 16 : 13
+            );
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(map);
+
+            let marker = null;
+
+            function updateLocation(latitude, longitude) {
+                latitudeInput.value = latitude;
+                longitudeInput.value = longitude;
+            }
+
+            function placeMarker(latitude, longitude) {
+                if (marker) {
+                    marker.setLatLng([latitude, longitude]);
+                } else {
+                    marker = L.marker([latitude, longitude], {
+                        draggable: true
+                    }).addTo(map);
+
+                    marker.on("dragend", function (event) {
+                        const position = event.target.getLatLng();
+
+                        updateLocation(
+                            position.lat,
+                            position.lng
+                        );
+                    });
+                }
+
+                updateLocation(latitude, longitude);
+            }
+
+            if (hasSavedLocation) {
+                placeMarker(savedLatitude, savedLongitude);
+            }
+
+            map.on("click", function (event) {
+                placeMarker(
+                    event.latlng.lat,
+                    event.latlng.lng
+                );
+            });
+
+            setTimeout(function () {
+                map.invalidateSize();
+            }, 200);
+        });
+    </script>
+}

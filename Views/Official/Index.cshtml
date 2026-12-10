@@ -1,0 +1,333 @@
+﻿@using FixTrack.Models
+@using FixTrack.Models.Enums
+@model IEnumerable<FixTrack.Models.Report>
+
+@{
+    ViewData["Title"] = "Official Dashboard";
+
+    var priorityQueue = ViewBag.PriorityQueue as IEnumerable<Report>
+        ?? Enumerable.Empty<Report>();
+
+    string GetStatusClass(ReportStatus status)
+    {
+        return "status-" + status.ToString().ToLowerInvariant();
+    }
+
+    string GetStatusLabel(ReportStatus status)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(
+            status.ToString(),
+            "(?<=[a-z])(?=[A-Z])",
+            " "
+        );
+    }
+
+    string GetPriorityClass(PriorityLevel priority)
+    {
+        return "priority-" + priority.ToString().ToLowerInvariant();
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/official.css" asp-append-version="true" />
+}
+
+<div class="container py-5 official-dashboard">
+
+    <!-- Dashboard Heading -->
+    <div class="official-dashboard-heading">
+        <div>
+            <span class="official-eyebrow">Official Portal</span>
+            <h1>Official Dashboard</h1>
+            <p>Review community concerns and coordinate infrastructure response.</p>
+        </div>
+    </div>
+
+    <!-- Report Statistics -->
+    <div class="official-stats-grid">
+
+        <div class="official-stat-card">
+            <div class="official-stat-label">Submitted</div>
+            <div class="official-stat-value">@ViewBag.SubmittedCount</div>
+            <div class="official-stat-description">Awaiting review</div>
+        </div>
+
+        <div class="official-stat-card">
+            <div class="official-stat-label">Under Review</div>
+            <div class="official-stat-value">@ViewBag.UnderReviewCount</div>
+            <div class="official-stat-description">Being evaluated</div>
+        </div>
+
+        <div class="official-stat-card">
+            <div class="official-stat-label">Assigned</div>
+            <div class="official-stat-value">@ViewBag.AssignedCount</div>
+            <div class="official-stat-description">Awaiting action</div>
+        </div>
+
+        <div class="official-stat-card">
+            <div class="official-stat-label">In Progress</div>
+            <div class="official-stat-value">@ViewBag.InProgressCount</div>
+            <div class="official-stat-description">Work ongoing</div>
+        </div>
+
+        <div class="official-stat-card">
+            <div class="official-stat-label">Resolved</div>
+            <div class="official-stat-value">@ViewBag.ResolvedCount</div>
+            <div class="official-stat-description">Completed concerns</div>
+        </div>
+
+    </div>
+
+    <!-- Reports Card with Tabs -->
+    <section class="official-reports-card official-dashboard-tabs">
+
+        <!-- Card Heading -->
+
+        <div class="official-reports-heading">
+            <div>
+                <h2>Reports Overview</h2>
+                <p>Monitor urgent concerns and recently submitted reports.</p>
+            </div>
+
+            <form asp-controller="Official"
+                  asp-action="RecalculateScores"
+                  method="post"
+                  onsubmit="return confirm('Recalculate priority scores for all active reports?');">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="official-recalculate-button">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Recalculate Scores
+                </button>
+            </form>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        }
+
+
+        <!-- Tab Navigation -->
+        <div class="official-dashboard-tab-nav" role="tablist">
+
+            <button class="official-dashboard-tab active"
+                    id="priority-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#priority-content"
+                    type="button"
+                    role="tab"
+                    aria-controls="priority-content"
+                    aria-selected="true">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                Priority Queue
+                <span class="official-tab-count">@priorityQueue.Count()</span>
+            </button>
+
+            <button class="official-dashboard-tab"
+                    id="recent-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#recent-content"
+                    type="button"
+                    role="tab"
+                    aria-controls="recent-content"
+                    aria-selected="false">
+                <i class="bi bi-clock-history me-2"></i>
+                Recent Reports
+                <span class="official-tab-count">@Model.Count()</span>
+            </button>
+
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+
+            <!-- PRIORITY QUEUE -->
+            <div class="tab-pane fade show active"
+                 id="priority-content"
+                 role="tabpanel"
+                 aria-labelledby="priority-tab">
+
+                <div class="official-tab-description">
+                    <div>
+                        <h3>Priority Queue</h3>
+                        <p>Reports ranked by urgency to help officials determine what needs attention first.</p>
+                    </div>
+
+                    <span class="official-latest-badge">Top 5 Priorities</span>
+                </div>
+
+                @if (priorityQueue.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table official-reports-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tracking Number</th>
+                                    <th>Category</th>
+                                    <th>Location</th>
+                                    <th>Score</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var report in priorityQueue)
+                                {
+                                    var score = Math.Clamp(report.PriorityScore, 0, 100);
+
+                                    <tr>
+                                        <td class="official-tracking-number">
+                                            @report.TrackingNumber
+                                        </td>
+
+                                        <td>
+                                            @(report.Category?.Name ?? "Uncategorized")
+                                        </td>
+
+                                        <td>@report.LandmarkOrStreet</td>
+
+                                        <!-- SCORE WITH PROGRESS BAR -->
+                                        <td>
+                                            <div class="official-score-container">
+                                                <div class="official-score-label">
+                                                    <strong>@score</strong>
+                                                    <span>/100</span>
+                                                </div>
+
+                                                <div class="official-score-track"
+                                                     role="progressbar"
+                                                     aria-label="Calculated priority score"
+                                                     aria-valuenow="@score"
+                                                     aria-valuemin="0"
+                                                     aria-valuemax="100">
+                                                    <div class="official-score-fill @GetPriorityClass(report.CalculatedPriority)"
+                                                         style="width: @(score)%;">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- PRIORITY BADGE -->
+                                        <td>
+                                            <span class="official-priority-badge @GetPriorityClass(report.EffectivePriority)">
+                                                @report.EffectivePriority
+                                            </span>
+
+                                            @if (report.OverridePriority.HasValue)
+                                            {
+                                                <small class="d-block text-muted">Official override</small>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            <span class="official-status-badge @GetStatusClass(report.Status)">
+                                                <span class="official-status-dot"></span>
+                                                @GetStatusLabel(report.Status)
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <a asp-controller="Official"
+                                               asp-action="Details"
+                                               asp-route-id="@report.Id"
+                                               class="official-view-link">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="official-empty-state">
+                        <h3>No active reports in the queue</h3>
+                        <p>Reports requiring official attention will appear here.</p>
+                    </div>
+                }
+
+            </div>
+
+            <!-- RECENT REPORTS -->
+            <div class="tab-pane fade"
+                 id="recent-content"
+                 role="tabpanel"
+                 aria-labelledby="recent-tab">
+
+                <div class="official-tab-description">
+                    <div>
+                        <h3>Recent Reports</h3>
+                        <p>The latest infrastructure concerns submitted by residents.</p>
+                    </div>
+
+                    <span class="official-latest-badge">Latest 5</span>
+                </div>
+
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table official-reports-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tracking Number</th>
+                                    <th>Category</th>
+                                    <th>Location</th>
+                                    <th>Date Submitted</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var report in Model)
+                                {
+                                    <tr>
+                                        <td class="official-tracking-number">
+                                            @report.TrackingNumber
+                                        </td>
+
+                                        <td>
+                                            @(report.Category?.Name ?? "Uncategorized")
+                                        </td>
+
+                                        <td>@report.LandmarkOrStreet</td>
+
+                                        <td class="official-date">
+                                            @report.CreatedAt.ToString("MMM dd, yyyy")
+                                        </td>
+
+                                        <td>
+                                            <span class="official-status-badge @GetStatusClass(report.Status)">
+                                                <span class="official-status-dot"></span>
+                                                @GetStatusLabel(report.Status)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="official-empty-state">
+                        <h3>No reports yet</h3>
+                        <p>Submitted infrastructure concerns will appear here.</p>
+                    </div>
+                }
+
+            </div>
+
+        </div>
+    </section>
+
+</div>

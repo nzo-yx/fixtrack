@@ -1,0 +1,121 @@
+﻿@model FixTrack.ViewModels.MaintenanceCompletionViewModel
+
+@{
+    ViewData["Title"] = "Submit Repair Completion";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <a asp-controller="Maintenance"
+           asp-action="Details"
+           asp-route-id="@Model.ReportId"
+           class="text-decoration-none">
+            ← Back to Report
+        </a>
+
+        <h1 class="mt-3 mb-2">Submit Repair Completion</h1>
+
+        <p class="text-secondary">
+            Describe the repair work completed and upload after-repair
+            photos as supporting evidence.
+        </p>
+    </div>
+
+    <div class="card report-form-card">
+        <div class="card-body p-4 p-md-5">
+
+            <form asp-controller="Maintenance"
+                  asp-action="Complete"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="report-form">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="ReportId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"
+                     role="alert">
+                </div>
+
+                <!-- REPAIR COMPLETION NOTES -->
+                <div class="mb-4">
+
+                    <label asp-for="CompletionNotes"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <textarea asp-for="CompletionNotes"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Describe the repair work completed, materials used, and the current condition of the infrastructure."></textarea>
+
+                    <span asp-validation-for="CompletionNotes"
+                          class="text-danger small">
+                    </span>
+
+                    <div class="form-text">
+                        Provide a clear description of the completed repair.
+                        Maximum 2,000 characters.
+                    </div>
+
+                </div>
+
+                <!-- AFTER-REPAIR PHOTOS -->
+                <div class="mb-4">
+
+                    <label asp-for="Photos"
+                           class="form-label fw-semibold">
+                    </label>
+
+                    <input asp-for="Photos"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           multiple />
+
+                    <span asp-validation-for="Photos"
+                          class="text-danger small">
+                    </span>
+
+                    <div class="form-text">
+                        Optional. Upload up to 5 after-repair photos.
+                        Supported formats: JPG, JPEG, PNG, and WEBP.
+                        Maximum size: 5 MB per photo.
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- ACTION BUTTONS -->
+                <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end">
+
+                    <a asp-controller="Maintenance"
+                       asp-action="Details"
+                       asp-route-id="@Model.ReportId"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+                        Submit Completion
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/reports.css"
+          asp-append-version="true" />
+}

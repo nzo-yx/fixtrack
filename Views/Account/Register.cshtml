@@ -1,0 +1,304 @@
+﻿@model FixTrack.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="auth-page">
+
+    <div class="auth-card register-card">
+
+        <!-- REGISTRATION HEADER -->
+        <div class="auth-heading">
+
+            <span class="eyebrow">JOIN FIXTRACK</span>
+
+            <h1>Create your account.</h1>
+
+            <p>
+                Join your community in reporting infrastructure
+                concerns and tracking their progress.
+            </p>
+
+            <p class="register-note">
+                Fields marked with <span class="required-mark">*</span>
+                are required.
+            </p>
+
+        </div>
+
+
+        <!-- REGISTRATION FORM -->
+        <form asp-controller="Account"
+              asp-action="Register"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-summary"
+                 role="alert">
+            </div>
+
+
+            <!-- PERSONAL INFORMATION -->
+            <section class="register-section">
+
+                <h2 class="register-section-title">
+                    Personal Information
+                </h2>
+
+                <div class="row g-3">
+
+                    <!-- FIRST NAME -->
+                    <div class="col-md-5">
+
+                        <label asp-for="FirstName"
+                               class="form-label">
+                            First Name
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input asp-for="FirstName"
+                               class="form-control"
+                               placeholder="Enter first name"
+                               autocomplete="given-name" />
+
+                        <span asp-validation-for="FirstName"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+
+                    <!-- MIDDLE INITIAL -->
+                    <div class="col-md-2">
+
+                        <label asp-for="MiddleInitial"
+                               class="form-label">
+                            M.I.
+                            <span class="optional-label">Optional</span>
+                        </label>
+
+                        <input asp-for="MiddleInitial"
+                               class="form-control"
+                               placeholder="M"
+                               maxlength="5"
+                               autocomplete="additional-name" />
+
+                        <span asp-validation-for="MiddleInitial"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+
+                    <!-- LAST NAME -->
+                    <div class="col-md-5">
+
+                        <label asp-for="LastName"
+                               class="form-label">
+                            Last Name
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input asp-for="LastName"
+                               class="form-control"
+                               placeholder="Enter last name"
+                               autocomplete="family-name" />
+
+                        <span asp-validation-for="LastName"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CONTACT INFORMATION -->
+            <section class="register-section">
+
+                <h2 class="register-section-title">
+                    Contact Information
+                </h2>
+
+                <div class="row g-3">
+
+                    <!-- EMAIL -->
+                    <div class="col-md-6">
+
+                        <label asp-for="Email"
+                               class="form-label">
+                            Email Address
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               placeholder="you@example.com"
+                               autocomplete="email" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+
+                    <!-- CONTACT NUMBER -->
+                    <div class="col-md-6">
+
+                        <label asp-for="ContactNumber"
+                               class="form-label">
+                            Contact Number
+                            <span class="optional-label">Optional</span>
+                        </label>
+
+                        <input asp-for="ContactNumber"
+                               class="form-control"
+                               type="tel"
+                               placeholder="09XXXXXXXXX"
+                               autocomplete="tel" />
+
+                        <span asp-validation-for="ContactNumber"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RESIDENTIAL INFORMATION -->
+            <section class="register-section">
+
+                <h2 class="register-section-title">
+                    Residential Information
+                </h2>
+
+                <div class="mb-3">
+
+                    <label asp-for="PurokZoneId"
+                           class="form-label">
+                        Purok / Zone
+                        <span class="optional-label">Optional</span>
+                    </label>
+
+                    <select asp-for="PurokZoneId"
+                            asp-items="Model.PurokZones"
+                            class="form-select">
+
+                        <option value="">
+                            No Purok / Zone or not applicable
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="PurokZoneId"
+                          class="text-danger small">
+                    </span>
+
+                    <small class="form-text">
+                        If your barangay does not have designated
+                        puroks or zones, you may leave this blank.
+                    </small>
+
+                </div>
+
+            </section>
+
+
+            <!-- ACCOUNT SECURITY -->
+            <section class="register-section">
+
+                <h2 class="register-section-title">
+                    Account Security
+                </h2>
+
+                <div class="row g-3">
+
+                    <!-- PASSWORD -->
+                    <div class="col-md-6">
+
+                        <label asp-for="Password"
+                               class="form-label">
+                            Password
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input asp-for="Password"
+                               class="form-control"
+                               placeholder="Create a password"
+                               autocomplete="new-password" />
+
+                        <span asp-validation-for="Password"
+                              class="text-danger small">
+                        </span>
+
+                        <small class="form-text">
+                            Minimum 8 characters, including uppercase,
+                            lowercase, number and special character.
+                        </small>
+
+                    </div>
+
+
+                    <!-- CONFIRM PASSWORD -->
+                    <div class="col-md-6">
+
+                        <label asp-for="ConfirmPassword"
+                               class="form-label">
+                            Confirm Password
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input asp-for="ConfirmPassword"
+                               class="form-control"
+                               placeholder="Confirm your password"
+                               autocomplete="new-password" />
+
+                        <span asp-validation-for="ConfirmPassword"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- SUBMIT -->
+            <button type="submit"
+                    class="btn btn-fixtrack w-100">
+                Create Account
+            </button>
+
+        </form>
+
+
+        <!-- LOGIN LINK -->
+        <div class="auth-footer">
+
+            Already have an account?
+
+            <a asp-controller="Account"
+               asp-action="Login">
+                Sign in
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,247 @@
+﻿@model FixTrack.ViewModels.PublicReportSearchViewModel
+
+@{
+    ViewData["Title"] = "Explore Reports";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/search.css"
+          asp-append-version="true" />
+}
+
+<main class="public-search-page">
+    <div class="public-search-container">
+
+        <!-- PAGE INTRO -->
+        <header class="search-intro">
+            <span class="search-eyebrow">Public Report Directory</span>
+
+            <h1>Explore Infrastructure Reports</h1>
+
+            <p>
+                Browse reported infrastructure concerns, discover issues
+                in your area, and follow their progress toward resolution.
+            </p>
+        </header>
+
+        <!-- SEARCH FILTERS -->
+        <section class="search-filter-panel">
+
+            <div class="search-panel-heading">
+                <div class="search-panel-icon">
+                    <i class="bi bi-sliders"></i>
+                </div>
+
+                <div>
+                    <h2>Find a Report</h2>
+                    <p>Use the filters below to narrow your search.</p>
+                </div>
+            </div>
+
+            <form asp-controller="Home"
+                  asp-action="Search"
+                  method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-12">
+                        <label asp-for="SearchTerm" class="form-label">
+                            Search keyword
+                        </label>
+
+                        <input asp-for="SearchTerm"
+                               class="form-control"
+                               placeholder="Tracking number, street, landmark, or description..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PurokZoneId" class="form-label">
+                            Location
+                        </label>
+
+                        <select asp-for="PurokZoneId"
+                                asp-items="Model.PurokZones"
+                                class="form-select">
+                            <option value="">All areas</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="CategoryId" class="form-label">
+                            Concern Type
+                        </label>
+
+                        <select asp-for="CategoryId"
+                                asp-items="Model.Categories"
+                                class="form-select">
+                            <option value="">All concern types</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="HazardLevelFilter" class="form-label">
+                            Hazard Level
+                        </label>
+
+                        <select asp-for="HazardLevelFilter"
+                                asp-items="Model.HazardLevels"
+                                class="form-select">
+                            <option value="">All levels</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="search-filter-actions">
+
+                            <button type="submit"
+                                    class="search-submit-button">
+                                <i class="bi bi-search"></i>
+                                Search Reports
+                            </button>
+
+                            <a asp-controller="Home"
+                               asp-action="Search"
+                               class="search-clear-button">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Clear Filters
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </section>
+
+        <!-- SEARCH RESULTS -->
+        <section aria-labelledby="searchResultsHeading">
+
+            <div class="search-results-header">
+                <h2 id="searchResultsHeading" class="search-results-heading">
+                    Public Reports
+                </h2>
+
+                <span class="search-results-count">
+                    <i class="bi bi-file-earmark-text"></i>
+                    @Model.Reports.Count report(s) found
+                </span>
+            </div>
+
+            @if (Model.Reports.Any())
+            {
+                <div class="search-report-list">
+
+                    @foreach (var report in Model.Reports)
+                    {
+                        var statusClass = report.StatusLabel switch
+                        {
+                            "Submitted" => "status-submitted",
+                            "UnderReview" => "status-under-review",
+                            "Assigned" => "status-assigned",
+                            "InProgress" => "status-in-progress",
+                            "Resolved" => "status-resolved",
+                            _ => "status-submitted"
+                        };
+
+                        var statusLabel = report.StatusLabel switch
+                        {
+                            "UnderReview" => "Under Review",
+                            "InProgress" => "In Progress",
+                            _ => report.StatusLabel
+                        };
+
+                        <article class="public-report-card">
+                            <div class="card-body">
+
+                                <div class="public-report-top">
+
+                                    <div class="public-report-reference">
+                                        <span>TRACKING NUMBER</span>
+                                        <strong>@report.TrackingNumber</strong>
+                                    </div>
+
+                                    <span class="report-status-badge @statusClass">
+                                        @statusLabel
+                                    </span>
+
+                                </div>
+
+                                <h3 class="public-report-category">
+                                    @report.CategoryName
+                                </h3>
+
+                                <p class="public-report-description">
+                                    @report.Description
+                                </p>
+
+                                <div class="public-report-details">
+
+                                    <div class="public-report-detail">
+                                        <span class="public-report-detail-label">
+                                            <i class="bi bi-geo-alt me-1"></i>
+                                            LOCATION
+                                        </span>
+
+                                        <span class="public-report-detail-value">
+                                            @report.LandmarkOrStreet
+
+                                            @if (!string.IsNullOrWhiteSpace(report.PurokZoneName))
+                                            {
+                                                <span> · @report.PurokZoneName</span>
+                                            }
+                                        </span>
+                                    </div>
+
+                                    <div class="public-report-detail">
+                                        <span class="public-report-detail-label">
+                                            <i class="bi bi-exclamation-circle me-1"></i>
+                                            HAZARD LEVEL
+                                        </span>
+
+                                        <span class="public-report-detail-value">
+                                            @report.HazardLevelLabel
+                                        </span>
+                                    </div>
+
+                                    <div class="public-report-detail">
+                                        <span class="public-report-detail-label">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            DATE REPORTED
+                                        </span>
+
+                                        <span class="public-report-detail-value">
+                                            @report.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="search-empty-state">
+
+                    <div class="search-empty-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h3>No reports found</h3>
+
+                    <p>
+                        We couldn't find any reports matching your search.
+                        Try adjusting your filters or using another keyword.
+                    </p>
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+</main>

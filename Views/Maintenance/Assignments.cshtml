@@ -1,0 +1,244 @@
+﻿@section Styles {
+    <link rel="stylesheet"
+          href="~/css/maintenance.css"
+          asp-append-version="true" />
+}
+
+@using FixTrack.Models
+@using FixTrack.Models.Enums
+@model IEnumerable<Report>
+
+@{
+    ViewData["Title"] = "My Assignments";
+
+    var reports = Model.ToList();
+}
+
+<div class="maintenance-page">
+    <div class="maintenance-container">
+
+        <div class="maintenance-page-header">
+            <div>
+                <span class="maintenance-eyebrow">Maintenance Portal</span>
+                <h1>My Assignments</h1>
+                <p>
+                    View infrastructure concerns assigned to you for field
+                    verification and maintenance.
+                </p>
+            </div>
+
+            <a asp-controller="Maintenance"
+               asp-action="Index"
+               class="maintenance-secondary-button">
+                <i class="bi bi-arrow-left"></i>
+                Dashboard
+            </a>
+        </div>
+
+        <div class="maintenance-stats-grid">
+            <div class="maintenance-stat-card">
+                <div class="maintenance-stat-icon">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+                <div>
+                    <span>Total Assignments</span>
+                    <h2>@reports.Count</h2>
+                </div>
+            </div>
+
+            <div class="maintenance-stat-card">
+                <div class="maintenance-stat-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <div>
+                    <span>Awaiting Verification</span>
+                    <h2>
+                        @reports.Count(r =>
+                            r.Status == ReportStatus.Assigned &&
+                            !r.RecommendedHazardLevel.HasValue)
+                    </h2>
+                </div>
+            </div>
+
+            <div class="maintenance-stat-card">
+                <div class="maintenance-stat-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div>
+                    <span>In Progress</span>
+                    <h2>
+                        @reports.Count(r =>
+                            r.Status == ReportStatus.InProgress)
+                    </h2>
+                </div>
+            </div>
+
+            <div class="maintenance-stat-card">
+                <div class="maintenance-stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <span>Resolved</span>
+                    <h2>
+                        @reports.Count(r =>
+                            r.Status == ReportStatus.Resolved)
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <section class="maintenance-content-card">
+            <div class="maintenance-card-heading">
+                <div>
+                    <h2>Assignment List</h2>
+                    <p>
+                        Review your assigned infrastructure concerns and
+                        their current progress.
+                    </p>
+                </div>
+
+                <span class="maintenance-count-badge">
+                    @reports.Count report(s)
+                </span>
+            </div>
+
+            @if (reports.Any())
+            {
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-table">
+                        <thead>
+                            <tr>
+                                <th>Report</th>
+                                <th>Location</th>
+                                <th>Hazard Level</th>
+                                <th>Date Submitted</th>
+                                <th>Evidence</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var report in reports)
+                            {
+                                var statusClass = report.Status switch
+                                {
+                                    ReportStatus.Assigned => "maintenance-status-assigned",
+                                    ReportStatus.InProgress => "maintenance-status-progress",
+                                    ReportStatus.Resolved => "maintenance-status-resolved",
+                                    _ => "maintenance-status-default"
+                                };
+
+                                var hazardLabel = report.HazardLevel switch
+                                {
+                                    HazardLevel.InconvenienceOnly => "Inconvenience Only",
+                                    HazardLevel.RiskOfInjury => "Risk of Injury",
+                                    HazardLevel.NearSchoolOrHospital => "Near School or Hospital",
+                                    HazardLevel.BlocksTheRoad => "Blocks the Road",
+                                    _ => report.HazardLevel.ToString()
+                                };
+
+                                <tr>
+                                    <td>
+                                        <div class="maintenance-report-reference">
+                                            <strong>@report.TrackingNumber</strong>
+                                            <span>
+                                                @(report.Category?.Name ?? "Uncategorized")
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="maintenance-location-cell">
+                                            <strong>@report.LandmarkOrStreet</strong>
+                                            <span>
+                                                @(report.PurokZone?.Name ?? "No zone specified")
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="maintenance-hazard-label">
+                                            @hazardLabel
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="maintenance-date">
+                                            @report.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="maintenance-evidence-count">
+                                            <i class="bi bi-image"></i>
+                                            @(report.Photos?.Count ?? 0)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="maintenance-status-badge @statusClass">
+                                            @report.Status.ToString()
+                                        </span>
+
+                                        @if (report.RecommendedHazardLevel.HasValue)
+                                        {
+                                            <small class="maintenance-verification-label">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Verification submitted
+                                            </small>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <div class="maintenance-table-actions">
+                                            <a asp-controller="Maintenance"
+                                               asp-action="Details"
+                                               asp-route-id="@report.Id"
+                                               class="maintenance-action-button maintenance-view-button">
+                                                View
+                                            </a>
+
+                                            @if (report.Status == ReportStatus.Assigned &&
+                                                 !report.RecommendedHazardLevel.HasValue)
+                                            {
+                                                <a asp-controller="Maintenance"
+                                                   asp-action="Verify"
+                                                   asp-route-id="@report.Id"
+                                                   class="maintenance-action-button maintenance-verify-button">
+                                                    Verify
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="maintenance-empty-state">
+                    <div class="maintenance-empty-icon">
+                        <i class="bi bi-clipboard2-x"></i>
+                    </div>
+
+                    <h3>No Assignments Yet</h3>
+
+                    <p>
+                        Reports assigned by barangay officials will appear
+                        here once they are assigned to your account.
+                    </p>
+
+                    <a asp-controller="Maintenance"
+                       asp-action="Index"
+                       class="maintenance-primary-button">
+                        Return to Dashboard
+                    </a>
+                </div>
+            }
+        </section>
+
+    </div>
+</div>

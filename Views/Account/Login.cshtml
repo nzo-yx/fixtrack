@@ -1,0 +1,77 @@
+﻿@model FixTrack.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-heading">
+            <span class="eyebrow">WELCOME BACK</span>
+            <h1>Sign in to FixTrack.</h1>
+            <p>
+                Access your account and stay updated on
+                infrastructure concerns.
+            </p>
+        </div>
+
+        <form asp-controller="Account"
+              asp-action="Login"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="ReturnUrl" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-summary"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email"
+                       class="form-label"></label>
+
+                <input asp-for="Email"
+                       class="form-control"
+                       placeholder="you@example.com" />
+
+                <span asp-validation-for="Email"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password"
+                       class="form-label"></label>
+
+                <input asp-for="Password"
+                       class="form-control"
+                       placeholder="Enter your password" />
+
+                <span asp-validation-for="Password"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe"
+                       class="form-check-input" />
+
+                <label asp-for="RememberMe"
+                       class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-fixtrack w-100">
+                Sign in
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account?
+            <a asp-controller="Account"
+               asp-action="Register">
+                Create one
+            </a>
+        </div>
+
+    </div>
+</div>

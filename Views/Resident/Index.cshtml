@@ -1,0 +1,111 @@
+﻿@{
+    ViewData["Title"] = "Resident Dashboard";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet"
+          href="~/css/resident.css"
+          asp-append-version="true" />
+}
+
+<div class="container py-5 resident-dashboard">
+
+    <div class="resident-heading mb-5">
+        <span class="resident-eyebrow">RESIDENT PORTAL</span>
+
+        <h1 class="mt-2 mb-2">Resident Dashboard</h1>
+
+        <p>
+            Welcome to FixTrack. Report infrastructure concerns
+            and monitor their progress in your community.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- SUBMIT REPORT -->
+        <div class="col-md-6 col-lg-4">
+            <div class="resident-card h-100">
+
+                <div class="resident-card-icon">
+                    <span>＋</span>
+                </div>
+
+                <h5>Submit a Report</h5>
+
+                <p>
+                    Report damaged roads, broken streetlights,
+                    drainage problems, and other infrastructure concerns.
+                </p>
+
+                <a asp-controller="Report"
+                   asp-action="Create"
+                   class="resident-card-link">
+                    Submit a concern
+                    <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- MY REPORTS -->
+        <div class="col-md-6 col-lg-4">
+            <div class="resident-card h-100">
+
+                <div class="resident-card-icon">
+                    <span>▤</span>
+                </div>
+
+                <h5>My Reports</h5>
+
+                <p>
+                    View the infrastructure concerns you have
+                    submitted to your barangay.
+                </p>
+
+                <a asp-controller="Report"
+                   asp-action="MyReports"
+                   class="resident-card-link">
+                    View my reports
+                    <span>→</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- TRACK STATUS -->
+        <div class="col-md-6 col-lg-4">
+            <div class="resident-card h-100">
+
+                <div class="resident-card-icon">
+                    <span>◷</span>
+                </div>
+
+                <h5>Track Report Status</h5>
+
+                <p>
+                    Follow the progress of your submitted concerns
+                    and stay informed about their status.
+                </p>
+
+                <span class="resident-coming-soon">
+                    Coming soon
+                </span>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="resident-info mt-5">
+        <div>
+            <h5>Help improve your community.</h5>
+            <p>
+                Your reports help barangay officials identify
+                infrastructure problems and prioritize repairs.
+            </p>
+        </div>
+    </div>
+
+</div>

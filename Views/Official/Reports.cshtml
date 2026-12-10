@@ -1,0 +1,153 @@
+﻿@using FixTrack.Models
+@using FixTrack.Models.Enums
+@model IEnumerable<Report>
+
+@{
+    ViewData["Title"] = "Review Reports";
+
+    string GetStatusClass(ReportStatus status)
+    {
+        return "status-" + status.ToString().ToLowerInvariant();
+    }
+
+    string GetStatusLabel(ReportStatus status)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(
+            status.ToString(),
+            "(?<=[a-z])(?=[A-Z])",
+            " "
+        );
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/official.css" asp-append-version="true" />
+}
+
+<div class="container py-5 official-dashboard">
+
+    <!-- Page Heading -->
+    <div class="official-dashboard-heading">
+        <div>
+            <span class="official-eyebrow">Official Portal</span>
+            <h1>Review Reports</h1>
+            <p>
+                Review newly submitted infrastructure concerns and reports awaiting evaluation.
+            </p>
+        </div>
+    </div>
+
+    <!-- Pending Review Summary -->
+    <div class="official-queue-summary">
+        <div>
+            <h2>Pending Review Queue</h2>
+            <p>Reports with Submitted or Under Review status.</p>
+        </div>
+
+        <div class="official-queue-count">
+            <span class="official-queue-number">@Model.Count()</span>
+            <span class="official-queue-label">Reports to review</span>
+        </div>
+    </div>
+
+    <!-- Submitted Reports -->
+    <section class="official-reports-card">
+
+        <div class="official-reports-heading">
+            <div>
+                <h2>Submitted Concerns</h2>
+                <p>Latest reports appear at the top.</p>
+            </div>
+
+            <span class="official-latest-badge">
+                @Model.Count() report(s)
+            </span>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table official-reports-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tracking Number</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Purok / Zone</th>
+                            <th>Date Submitted</th>
+                            <th>Evidence</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var report in Model)
+                        {
+                            <tr>
+                                <td class="official-tracking-number">
+                                    @report.TrackingNumber
+                                </td>
+
+                                <td>
+                                    @(report.Category?.Name ?? "Uncategorized")
+                                </td>
+
+                                <td>
+                                    @report.LandmarkOrStreet
+                                </td>
+
+                                <td>
+                                    @(report.PurokZone?.Name ?? "Not specified")
+                                </td>
+
+                                <td class="official-date">
+                                    @report.CreatedAt.ToString("MMM dd, yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="official-photo-count">
+                                        @(report.Photos?.Count ?? 0) photo(s)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="official-status-badge @GetStatusClass(report.Status)">
+                                        <span class="official-status-dot"></span>
+                                        @GetStatusLabel(report.Status)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Official"
+                                       asp-action="Details"
+                                       asp-route-id="@report.Id"
+                                       class="official-view-button">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="official-empty-state">
+                <h3>No reports awaiting review</h3>
+                <p>New resident submissions will appear here.</p>
+            </div>
+        }
+
+    </section>
+
+    <!-- Back to Dashboard -->
+    <div class="official-back-link">
+        <a asp-controller="Official"
+           asp-action="Index">
+            <span aria-hidden="true">&larr;</span> Back to Dashboard
+        </a>
+    </div>
+
+</div>

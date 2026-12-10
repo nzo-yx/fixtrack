@@ -1,0 +1,246 @@
+﻿@using FixTrack.Models
+@using FixTrack.Models.Enums
+
+@model Report
+
+@{
+    ViewData["Title"] = "Report Details";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" />
+}
+
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h2 class="mb-1">Report Details</h2>
+
+            <p class="text-muted mb-0">
+                Tracking Number:
+                <strong>@Model.TrackingNumber</strong>
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            
+            @if (Model.Status == ReportStatus.Submitted)
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-outline-primary">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Report
+
+                </a>
+            }
+
+
+            @if (Model.Status == ReportStatus.Submitted)
+            {
+                <form asp-action="Withdraw"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to withdraw this report? This action cannot be undone.');">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                        Withdraw Report
+                    </button>
+
+                </form>
+            }
+
+            <a asp-action="MyReports"
+               class="btn btn-outline-secondary">
+                Back to My Reports
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- CONCERN INFORMATION -->
+    <div class="card report-form-card mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="mb-3">Concern Information</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <small class="text-muted">Category</small>
+                    <p class="fw-semibold">
+                        @(Model.Category?.Name ?? "Not specified")
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Status</small>
+                    <p class="fw-semibold">
+                        @Model.Status
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Hazard Level</small>
+                    <p class="fw-semibold">
+                        @Model.HazardLevel
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Priority</small>
+                    <p class="fw-semibold">
+                        @Model.EffectivePriority
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Purok / Zone</small>
+                    <p class="fw-semibold">
+                        @(Model.PurokZone?.Name ?? "Not specified")
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Street / Landmark</small>
+                    <p class="fw-semibold">
+                        @Model.LandmarkOrStreet
+                    </p>
+                </div>
+
+                <div class="col-12">
+                    <small class="text-muted">Description</small>
+                    <p class="mb-0">
+                        @Model.Description
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Date Submitted</small>
+                    <p class="fw-semibold">
+                        @Model.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ATTACHED PHOTOS -->
+    @if (Model.Photos.Any())
+    {
+        <div class="card report-form-card mb-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="mb-3">Attached Photos</h5>
+
+                <div class="row g-3">
+
+                    @foreach (var photo in Model.Photos)
+                    {
+                        <div class="col-6 col-md-4">
+
+                            <img src="@Url.Content(photo.FilePath)"
+                                 alt="Report photo"
+                                 class="img-fluid rounded"
+                                 style="max-height: 220px; width: 100%; object-fit: cover;" />
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <!-- TRACKING TIMELINE -->
+    <div class="card report-form-card">
+
+        <div class="card-body p-4">
+
+            <h5 class="mb-4">Tracking Timeline</h5>
+
+            @if (Model.StatusLogs.Any())
+            {
+                <div class="report-timeline">
+
+                    @foreach (var log in Model.StatusLogs.OrderBy(l => l.CreatedAt))
+                    {
+                        <div class="report-timeline-item">
+
+                            <div class="report-timeline-marker"></div>
+
+                            <div class="report-timeline-content">
+
+                                <h6 class="mb-1">
+                                    @log.Action
+                                </h6>
+
+                                <small class="text-muted">
+                                    @log.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
+                                </small>
+
+                                @if (!string.IsNullOrWhiteSpace(log.OldValue) ||
+                                     !string.IsNullOrWhiteSpace(log.NewValue))
+                                {
+                                    <p class="small mt-2 mb-1">
+
+                                        @if (!string.IsNullOrWhiteSpace(log.OldValue))
+                                        {
+                                            <span>@log.OldValue</span>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(log.NewValue))
+                                        {
+                                            <span> → @log.NewValue</span>
+                                        }
+
+                                    </p>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(log.Remarks))
+                                {
+                                    <p class="mb-1">
+                                        @log.Remarks
+                                    </p>
+                                }
+
+                                <small class="text-muted">
+                                    Updated by:
+                                    @(log.ChangedByUser?.FullName ?? "System")
+                                </small>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    No tracking history is available yet.
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+</div>

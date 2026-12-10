@@ -1,0 +1,753 @@
+﻿@{
+    ViewData["Title"] = "Smarter Public Service";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    var dashboardController = User.IsInRole("Admin") ? "Admin"
+        : User.IsInRole("Official") ? "Official"
+        : User.IsInRole("Maintenance") ? "Maintenance"
+        : User.IsInRole("Resident") ? "Resident"
+        : "Account";
+
+    var dashboardAction = isAuthenticated ? "Index" : "Login";
+
+    var reportController = User.IsInRole("Resident")
+        ? "Report"
+        : "Account";
+
+    var reportAction = User.IsInRole("Resident")
+        ? "Create"
+        : "Login";
+}
+
+
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet"
+          href="~/css/home.css"
+          asp-append-version="true" />
+}
+
+<!-- ==========================================
+     HERO SECTION
+========================================== -->
+
+<section class="home-hero" id="home">
+
+    <div class="home-hero-content">
+
+        <!-- EYEBROW -->
+        <div class="hero-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>SMARTER PUBLIC SERVICE</span>
+        </div>
+
+        <!-- MAIN HEADING -->
+        <h1 class="hero-title">
+            Report it. Prioritize it.
+            <span>Fix it.</span>
+        </h1>
+
+        <!-- DESCRIPTION -->
+        <p class="hero-description">
+            One clear system for residents and local teams to report,
+            rank, and resolve infrastructure concerns.
+        </p>
+
+        <!-- ACTION BUTTONS -->
+        <div class="hero-actions">
+
+            <a asp-controller="@reportController"
+               asp-action="@reportAction"
+               class="hero-button hero-button-primary">
+
+                <span>Report an issue</span>
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+            <a asp-controller="@dashboardController"
+               asp-action="@dashboardAction"
+               class="hero-button hero-button-secondary">
+
+                <span>View dashboard</span>
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+        <!-- SEARCH / FILTER BAR -->
+        <div class="hero-search-panel">
+
+            <!-- LOCATION -->
+            <div class="search-filter">
+
+                <label for="locationFilter">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>LOCATION</span>
+                </label>
+
+                <select id="locationFilter" class="search-select">
+                    <option value="cebu" selected>Cebu area</option>
+                    <option value="">All areas</option>
+                </select>
+
+            </div>
+
+            <div class="search-divider"></div>
+
+            <!-- CONCERN TYPE -->
+            <div class="search-filter">
+
+                <label for="categoryFilter">
+                    <i class="bi bi-layers"></i>
+                    <span>CONCERN TYPE</span>
+                </label>
+
+                <select id="categoryFilter" class="search-select">
+                    <option value="">All concern types</option>
+                    <option value="road">Road &amp; access</option>
+                    <option value="drainage">Drainage</option>
+                    <option value="lighting">Street lighting</option>
+                    <option value="water">Water infrastructure</option>
+                </select>
+
+            </div>
+
+            <div class="search-divider"></div>
+
+            <!-- SEVERITY -->
+            <div class="search-filter">
+
+                <label for="severityFilter">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>SEVERITY</span>
+                </label>
+
+                <select id="severityFilter" class="search-select">
+                    <option value="">All levels</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+
+            </div>
+
+            <!-- SEARCH BUTTON -->
+            <a asp-controller="Home"
+               asp-action="Search"
+               id="searchButton"
+               class="search-button"
+               aria-label="Explore public reports"
+               title="Explore Reports">
+
+                <i class="bi bi-search"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     MAP OVERVIEW
+========================================== -->
+
+<section class="home-map-section" id="map-overview">
+
+    <div class="map-card">
+
+        <div class="map-card-header">
+
+            <div class="map-card-title">
+                <span class="mono-label">MAP · CEBU OVERVIEW</span>
+                <strong><span id="concernCount">0</span> active concerns</strong>
+            </div>
+
+            <ul class="map-legend" aria-label="Severity legend">
+                <li><span class="legend-dot legend-high"></span>High</li>
+                <li><span class="legend-dot legend-medium"></span>Medium</li>
+                <li><span class="legend-dot legend-low"></span>Low</li>
+            </ul>
+
+        </div>
+
+        <div class="map-stage" id="mapStage">
+
+            <div id="concernMap" class="concern-map" aria-label="Map of reported infrastructure concerns"></div>
+
+            <!-- Place overlay -->
+            <div class="map-search-chip">
+                <i class="bi bi-search"></i>
+                <span>Cebu, Central Visayas</span>
+            </div>
+
+            <!-- Map style toggle -->
+            <div class="map-style-toggle" role="group" aria-label="Map style">
+                <button type="button" class="is-active" data-map-style="standard">Standard</button>
+                <button type="button" data-map-style="contrast">Contrast</button>
+            </div>
+
+            <!-- Featured report -->
+            <article class="map-report-card">
+
+                <div class="map-report-photo">
+                    <span class="map-report-count"><i class="bi bi-images"></i> 2</span>
+                </div>
+
+                <div class="map-report-body">
+                    <span class="mono-label">REPORT SAMPLE</span>
+                    <h3>Damaged road</h3>
+                    <p>Reported along a local Cebu access road.</p>
+                    <div class="map-report-tags">
+                        <span class="tag tag-high">High severity</span>
+                        <span class="tag tag-progress"><span class="tag-dot"></span>In progress</span>
+                    </div>
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     STATS
+========================================== -->
+
+<section class="home-stats-section" aria-label="Platform overview">
+
+    <!-- Sample figures: replace with live values from your reports data -->
+    <div class="home-stats">
+
+        <div class="stat-item">
+            <strong>1,284</strong>
+            <span class="mono-label">REPORTS LOGGED</span>
+        </div>
+
+        <div class="stat-item">
+            <strong>892</strong>
+            <span class="mono-label">RESOLVED</span>
+        </div>
+
+        <div class="stat-item">
+            <strong>2.4 days</strong>
+            <span class="mono-label">AVG. RESPONSE TIME</span>
+        </div>
+
+        <div class="stat-item">
+            <strong>48</strong>
+            <span class="mono-label">BARANGAYS SERVED</span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     HOW IT WORKS
+========================================== -->
+
+<section class="home-section home-section-alt" id="how-it-works">
+
+    <div class="home-container">
+
+        <div class="section-head">
+            <div>
+                <span class="mono-label section-eyebrow">HOW IT WORKS</span>
+                <h2>From concern to action.</h2>
+            </div>
+            <p>A simple, transparent workflow that helps the right teams act on the right concerns first.</p>
+        </div>
+
+        <div class="home-steps-grid">
+
+            <article class="home-step-card">
+                <div class="card-top">
+                    <div class="step-icon"><i class="bi bi-camera"></i></div>
+                    <span class="step-number">01</span>
+                </div>
+                <div>
+                    <h3>Report with a photo</h3>
+                    <p>Pin the location, add a clear photo, and tell us what needs attention.</p>
+                </div>
+            </article>
+
+            <article class="home-step-card">
+                <div class="card-top">
+                    <div class="step-icon"><i class="bi bi-bar-chart-line"></i></div>
+                    <span class="step-number">02</span>
+                </div>
+                <div>
+                    <h3>Officials set priority</h3>
+                    <p>Reports are reviewed and ranked by severity so urgent concerns rise to the top.</p>
+                </div>
+            </article>
+
+            <article class="home-step-card">
+                <div class="card-top">
+                    <div class="step-icon"><i class="bi bi-check2"></i></div>
+                    <span class="step-number">03</span>
+                </div>
+                <div>
+                    <h3>Track to resolution</h3>
+                    <p>Officials assign work and keep everyone updated until the issue is closed.</p>
+                </div>
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     FEATURES (BENTO)
+========================================== -->
+
+<section class="home-section" id="features">
+
+    <div class="home-container">
+
+        <div class="section-head">
+            <div>
+                <span class="mono-label section-eyebrow">BUILT FOR BETTER DECISIONS</span>
+                <h2>Clarity at every step.</h2>
+            </div>
+            <p>Practical tools that turn community reports into organized, measurable public service.</p>
+        </div>
+
+        <div class="bento-grid">
+
+            <!-- AI CLASSIFICATION -->
+            <article class="bento-card bento-ai">
+
+                <div class="bento-top">
+                    <div>
+                        <span class="mono-label">01 / REPORT</span>
+                        <h3>Structured reporting</h3>
+                        <p>Category, location, photo, and severity are captured in one clear form.</p>
+                    </div>
+                    <div class="bento-icon bento-icon-mint"><i class="bi bi-clipboard-check"></i></div>
+                </div>
+
+                <div class="ai-demo">
+
+                    <div class="ai-photo"></div>
+
+                    <ul class="ai-chips">
+                        <li><i class="bi bi-check2"></i>Category: Road</li>
+                        <li><i class="bi bi-check2"></i>Location pinned</li>
+                        <li><i class="bi bi-check2"></i>Photo attached</li>
+                    </ul>
+
+                </div>
+
+            </article>
+
+            <!-- SEVERITY -->
+            <article class="bento-card bento-severity">
+
+                <div class="bento-top">
+                    <div>
+                        <span class="mono-label">02 / PRIORITIZE</span>
+                        <h3>Severity prioritization</h3>
+                        <p>Urgency, safety, and community impact shape one focused queue.</p>
+                    </div>
+                    <div class="bento-icon"><i class="bi bi-layers"></i></div>
+                </div>
+
+                <ul class="severity-list">
+                    <li>
+                        <span class="mono-label">01</span>
+                        <span class="severity-name">Blocked drainage</span>
+                        <span class="severity-badge badge-critical">Critical</span>
+                    </li>
+                    <li>
+                        <span class="mono-label">02</span>
+                        <span class="severity-name">Road surface</span>
+                        <span class="severity-badge badge-high">High</span>
+                    </li>
+                    <li>
+                        <span class="mono-label">03</span>
+                        <span class="severity-name">Streetlight</span>
+                        <span class="severity-badge badge-medium">Medium</span>
+                    </li>
+                </ul>
+
+            </article>
+
+            <!-- LIVE STATUS -->
+            <article class="bento-card bento-status">
+
+                <div class="bento-top">
+                    <div>
+                        <span class="mono-label">03 / FOLLOW</span>
+                        <h3>Live status tracking</h3>
+                        <p>Residents see progress from acknowledgment to verified resolution.</p>
+                    </div>
+                    <div class="bento-icon"><i class="bi bi-map"></i></div>
+                </div>
+
+                <div class="status-track">
+                    <div class="track-step is-done">
+                        <span class="track-node"><i class="bi bi-check2"></i></span>
+                        <span class="track-label">Report received</span>
+                    </div>
+                    <div class="track-step is-current">
+                        <span class="track-node"></span>
+                        <span class="track-label">Team assigned</span>
+                    </div>
+                    <div class="track-step">
+                        <span class="track-node"></span>
+                        <span class="track-label">Resolution</span>
+                    </div>
+                </div>
+
+            </article>
+
+            <!-- OFFICIAL DASHBOARD -->
+            <article class="bento-card bento-dashboard">
+
+                <div class="bento-top">
+                    <div>
+                        <span class="mono-label">04 / COORDINATE</span>
+                        <h3>Official dashboard</h3>
+                        <p>Assign work, monitor response, and spot recurring infrastructure needs.</p>
+                    </div>
+                    <div class="bento-icon bento-icon-white"><i class="bi bi-grid"></i></div>
+                </div>
+
+                <div class="dash-panel">
+
+                    <div class="dash-panel-head">
+                        <strong>Weekly overview</strong>
+                        <span class="mono-label dash-trend">+18%</span>
+                    </div>
+
+                    <div class="dash-bars" aria-hidden="true">
+                        <span style="--h:38%"></span>
+                        <span style="--h:62%"></span>
+                        <span style="--h:45%"></span>
+                        <span style="--h:80%"></span>
+                        <span style="--h:55%"></span>
+                        <span class="is-peak" style="--h:95%"></span>
+                        <span style="--h:62%"></span>
+                    </div>
+
+                    <div class="dash-stats">
+                        <div><strong>72</strong><span>Open</span></div>
+                        <div><strong>41</strong><span>In progress</span></div>
+                        <div><strong>96</strong><span>Closed</span></div>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     ROLES
+========================================== -->
+
+<section class="home-section home-section-alt" id="roles">
+
+    <div class="home-container">
+
+        <div class="section-head">
+            <div>
+                <span class="mono-label section-eyebrow">ONE CONNECTED SYSTEM</span>
+                <h2>Made for every role.</h2>
+            </div>
+            <p>Everyone gets the view they need, without losing the bigger picture.</p>
+        </div>
+
+        <div class="home-steps-grid">
+
+            <article class="home-step-card role-card">
+                <div class="card-top">
+                    <span class="step-number">01</span>
+                    <div class="step-icon"><i class="bi bi-person"></i></div>
+                </div>
+                <div>
+                    <h3>Residents</h3>
+                    <p>Report local concerns in minutes and follow every update.</p>
+                    <a asp-controller="@reportController" asp-action="@reportAction" class="role-link">
+                        Submit a report <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+            <article class="home-step-card role-card">
+                <div class="card-top">
+                    <span class="step-number">02</span>
+                    <div class="step-icon"><i class="bi bi-grid"></i></div>
+                </div>
+                <div>
+                    <h3>Officials</h3>
+                    <p>See priorities clearly, assign teams, and measure response.</p>
+                    <a asp-controller="@dashboardController" asp-action="@dashboardAction" class="role-link">
+                        Explore the dashboard <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+            <article class="home-step-card role-card">
+                <div class="card-top">
+                    <span class="step-number">03</span>
+                    <div class="step-icon"><i class="bi bi-pencil"></i></div>
+                </div>
+                <div>
+                    <h3>Maintenance personnel</h3>
+                    <p>Receive clear work orders and update status from the field.</p>
+                    <a asp-controller="@dashboardController" asp-action="@dashboardAction" class="role-link">
+                        View field workflow <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="home-section home-cta-section" id="about">
+
+    <div class="home-container">
+
+        <div class="about-grid">
+
+            <!-- LEFT CONTENT -->
+            <div class="about-content">
+
+                <span class="mono-label section-eyebrow">
+                    ABOUT FIXTRACK
+                </span>
+
+                <h2>
+                    Building better communities,
+                    <span>one report at a time.</span>
+                </h2>
+
+                <p class="about-description">
+                    FixTrack is a community-focused infrastructure
+                    reporting and tracking platform designed to
+                    connect residents, barangay officials, and
+                    maintenance personnel through one organized system.
+                </p>
+
+                <p class="about-description">
+                    We aim to make reporting local infrastructure
+                    concerns easier, improve how issues are prioritized,
+                    and provide a clearer view of progress from the
+                    moment a concern is submitted until it is resolved.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   asp-fragment="how-it-works"
+                   class="about-link">
+                    Discover how it works
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <!-- RIGHT CONTENT -->
+            <div class="about-visual">
+
+                <div class="about-visual-card">
+
+                    <span class="mono-label">
+                        OUR PURPOSE
+                    </span>
+
+                    <h3>
+                        From community concerns
+                        to meaningful action.
+                    </h3>
+
+                    <div class="about-purpose-list">
+
+                        <div class="about-purpose-item">
+                            <span class="about-purpose-icon">
+                                <i class="bi bi-megaphone"></i>
+                            </span>
+                            <div>
+                                <strong>Give residents a voice</strong>
+                                <p>Make infrastructure concerns easier to report.</p>
+                            </div>
+                        </div>
+
+                        <div class="about-purpose-item">
+                            <span class="about-purpose-icon">
+                                <i class="bi bi-bar-chart-line"></i>
+                            </span>
+                            <div>
+                                <strong>Support better decisions</strong>
+                                <p>Help officials organize and prioritize reports.</p>
+                            </div>
+                        </div>
+
+                        <div class="about-purpose-item">
+                            <span class="about-purpose-icon">
+                                <i class="bi bi-tools"></i>
+                            </span>
+                            <div>
+                                <strong>Encourage accountability</strong>
+                                <p>Make progress and resolution easier to track.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="about-decoration" aria-hidden="true">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     CALL TO ACTION
+========================================== -->
+
+<section class="home-section home-cta-section" id="get-started">
+
+    <div class="home-container">
+
+        <div class="cta-card">
+
+            <span class="cta-ring" aria-hidden="true"></span>
+
+            <div class="cta-content">
+                <span class="mono-label">READY WHEN YOU ARE</span>
+                <h2>Better streets start with a clear report.</h2>
+                <p>
+                    Make infrastructure concerns visible,
+                    prioritized, and easier to resolve.
+                </p>
+            </div>
+
+            <a asp-controller="@reportController"
+               asp-action="@reportAction"
+               class="cta-button">
+                <span>Report an issue</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (function () {
+            var mapEl = document.getElementById('concernMap');
+            if (!mapEl || typeof L === 'undefined') { return; }
+
+            // Sample data: replace with reports loaded from your database
+            var concerns = [
+                { lat: 10.3402, lng: 123.9118, type: 'road', severity: 'high' },
+                { lat: 10.3368, lng: 123.9082, type: 'drainage', severity: 'critical' },
+                { lat: 10.3351, lng: 123.9141, type: 'lighting', severity: 'medium' },
+                { lat: 10.3389, lng: 123.9064, type: 'road', severity: 'low' },
+                { lat: 10.3326, lng: 123.9103, type: 'water', severity: 'medium' },
+                { lat: 10.3417, lng: 123.9092, type: 'drainage', severity: 'high' },
+                { lat: 10.3343, lng: 123.9058, type: 'lighting', severity: 'low' },
+                { lat: 10.3374, lng: 123.9160, type: 'road', severity: 'high' },
+                { lat: 10.3310, lng: 123.9135, type: 'drainage', severity: 'medium' },
+                { lat: 10.3405, lng: 123.9150, type: 'lighting', severity: 'high' }
+            ];
+
+            var map = L.map(mapEl, { zoomControl: false, scrollWheelZoom: false })
+                .setView([10.3375, 123.9105], 15);
+
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            var layer = L.layerGroup().addTo(map);
+            var countEl = document.getElementById('concernCount');
+
+            function pinClass(severity) {
+                if (severity === 'critical' || severity === 'high') { return 'map-pin-high'; }
+                if (severity === 'medium') { return 'map-pin-medium'; }
+                return 'map-pin-low';
+            }
+
+            function render() {
+                var type = document.getElementById('categoryFilter').value;
+                var severity = document.getElementById('severityFilter').value;
+                var shown = 0;
+
+                layer.clearLayers();
+
+                concerns.forEach(function (c) {
+                    if (type && c.type !== type) { return; }
+                    if (severity && c.severity !== severity) { return; }
+
+                    var icon = L.divIcon({
+                        className: 'map-pin-wrap',
+                        html: '<span class="map-pin ' + pinClass(c.severity) + '"></span>',
+                        iconSize: [22, 22],
+                        iconAnchor: [11, 11]
+                    });
+
+                    L.marker([c.lat, c.lng], { icon: icon }).addTo(layer);
+                    shown++;
+                });
+
+                countEl.textContent = shown;
+            }
+
+            ['categoryFilter', 'severityFilter', 'locationFilter'].forEach(function (id) {
+                document.getElementById(id).addEventListener('change', render);
+            });
+
+            document.getElementById('searchButton').addEventListener('click', render);
+
+            // Standard / Contrast toggle
+            var stage = document.getElementById('mapStage');
+            document.querySelectorAll('[data-map-style]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('[data-map-style]').forEach(function (b) {
+                        b.classList.toggle('is-active', b === btn);
+                    });
+                    stage.classList.toggle('map-contrast', btn.getAttribute('data-map-style') === 'contrast');
+                });
+            });
+
+            render();
+        })();
+    </script>
+}
