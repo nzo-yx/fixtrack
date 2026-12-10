@@ -1,0 +1,618 @@
+﻿/* ==========================================
+   REPORT PAGES
+   NAVY + MINT, MATCHES HOME, NAV AND GLOBAL CSS
+========================================== */
+
+html[data-theme="light"] {
+    --report-surface: #ffffff;
+    --report-background: #f4f7f5;
+    --report-card: #ffffff;
+    --report-text: #151e49;
+    --report-muted: #68738a;
+    --report-border: #dce5e0;
+    --report-input: #ffffff;
+    --report-input-focus: #61dca9;
+    --report-placeholder: #8793a8;
+    --report-accent: #1b8160;
+    --report-accent-soft: rgba(97, 220, 169, 0.18);
+    --report-ring: rgba(97, 220, 169, 0.3);
+    --report-button: #151e49;
+    --report-button-hover: #26345f;
+    --report-button-text: #ffffff;
+    --report-danger: #d64545;
+    --report-shadow: rgba(21, 30, 73, 0.07);
+}
+
+html[data-theme="dark"] {
+    --report-surface: #202c39;
+    --report-background: #182330;
+    --report-card: #202c39;
+    --report-text: #edf2f7;
+    --report-muted: #aab7c5;
+    --report-border: #3b4b5c;
+    --report-input: #111a27;
+    --report-input-focus: #70dcb3;
+    --report-placeholder: #7f8fa1;
+    --report-accent: #70dcb3;
+    --report-accent-soft: rgba(112, 220, 179, 0.16);
+    --report-ring: rgba(112, 220, 179, 0.3);
+    --report-button: #edf2ff;
+    --report-button-hover: #d5e1f5;
+    --report-button-text: #151e49;
+    --report-danger: #ff8585;
+    --report-shadow: rgba(0, 0, 0, 0.4);
+}
+
+:root {
+    --report-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --report-radius: 22px;
+    --report-radius-input: 12px;
+}
+
+/* ==========================================
+   FORM CARD
+========================================== */
+
+.report-form-card {
+    border: 1px solid var(--report-border) !important;
+    border-radius: var(--report-radius);
+    background: var(--report-surface);
+    color: var(--report-text);
+    box-shadow: 0 8px 30px var(--report-shadow) !important;
+}
+
+.report-form {
+    color: var(--report-text);
+}
+
+    .report-form .form-label {
+        color: var(--report-text);
+    }
+
+    /* ==========================================
+   INPUTS AND SELECTS
+========================================== */
+
+    .report-form .form-control,
+    .report-form .form-select {
+        padding: 11px 14px;
+        border: 1px solid var(--report-border);
+        border-radius: var(--report-radius-input);
+        background-color: var(--report-input);
+        color: var(--report-text);
+    }
+
+        .report-form .form-control::placeholder {
+            color: var(--report-placeholder);
+            opacity: 1;
+        }
+
+        .report-form .form-control:focus,
+        .report-form .form-select:focus {
+            border-color: var(--report-input-focus);
+            background-color: var(--report-input);
+            color: var(--report-text);
+            box-shadow: 0 0 0 3px var(--report-ring);
+        }
+
+    .report-form textarea.form-control {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    /* File upload: one rule set, aligned button */
+
+    .report-form input[type="file"] {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        padding: 6px 7px 6px 5px;
+        overflow: hidden;
+        line-height: 1.5;
+        color: var(--report-text);
+    }
+
+        .report-form input[type="file"]::file-selector-button {
+            display: inline-block;
+            margin: 0 10px 0 0;
+            padding: 8px 14px;
+            vertical-align: middle;
+            border: 1px solid var(--report-border);
+            border-radius: 8px;
+            background: var(--report-background);
+            color: var(--report-text);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+            .report-form input[type="file"]::file-selector-button:hover {
+                border-color: var(--report-input-focus);
+                background: var(--report-border);
+            }
+
+    /* ==========================================
+   TEXT AND VALIDATION
+========================================== */
+
+    .report-form .form-text {
+        color: var(--report-muted);
+    }
+
+    .report-form .text-danger {
+        color: var(--report-danger) !important;
+    }
+
+    .report-form .validation-summary-errors {
+        color: var(--report-danger);
+    }
+
+.report-form-card hr {
+    border-color: var(--report-border);
+    opacity: 1;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.report-form .btn-primary {
+    padding: 11px 24px;
+    border-color: var(--report-button);
+    border-radius: 999px;
+    background-color: var(--report-button);
+    color: var(--report-button-text);
+    font-weight: 700;
+}
+
+    .report-form .btn-primary:hover,
+    .report-form .btn-primary:focus {
+        border-color: var(--report-button-hover);
+        background-color: var(--report-button-hover);
+        color: var(--report-button-text);
+    }
+
+.report-form .btn-outline-secondary {
+    border-color: var(--report-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--report-muted);
+}
+
+    .report-form .btn-outline-secondary:hover {
+        border-color: var(--report-input-focus);
+        background-color: var(--report-background);
+        color: var(--report-text);
+    }
+
+/* ==========================================
+   MY REPORTS TABLE
+========================================== */
+
+.report-table {
+    background: var(--report-surface);
+    color: var(--report-text);
+}
+
+    .report-table th {
+        padding: 16px;
+        border-color: var(--report-border);
+        background: var(--report-background);
+        color: var(--report-muted);
+        font-family: var(--report-mono);
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .report-table td {
+        padding: 16px;
+        border-color: var(--report-border);
+        background: var(--report-surface);
+        color: var(--report-text);
+    }
+
+    .report-table tbody tr:hover td {
+        background: var(--report-background);
+    }
+
+/* Status badges: add a status-* class next to .report-status.
+   Example: class="report-status status-underreview" */
+
+.report-status {
+    --status-color: var(--report-accent);
+    --status-bg: var(--report-accent-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--status-bg);
+    color: var(--status-color);
+    font-size: 0.8rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+    .report-status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+.status-submitted {
+    --status-color: #2f5fc4;
+    --status-bg: rgba(47, 95, 196, 0.12);
+}
+
+.status-underreview {
+    --status-color: #a86a0d;
+    --status-bg: rgba(232, 169, 58, 0.2);
+}
+
+.status-assigned {
+    --status-color: #6d4cc4;
+    --status-bg: rgba(124, 92, 214, 0.13);
+}
+
+.status-inprogress {
+    --status-color: #0b7a94;
+    --status-bg: rgba(15, 138, 166, 0.14);
+}
+
+.status-resolved {
+    --status-color: #1b8160;
+    --status-bg: rgba(97, 220, 169, 0.22);
+}
+
+.status-rejected {
+    --status-color: #c43b3b;
+    --status-bg: rgba(214, 69, 69, 0.12);
+}
+
+.status-duplicate {
+    --status-color: #5d6a80;
+    --status-bg: rgba(104, 115, 138, 0.15);
+}
+
+.status-withdrawn {
+    --status-color: #7d889c;
+    --status-bg: rgba(135, 147, 168, 0.14);
+}
+
+html[data-theme="dark"] .status-submitted {
+    --status-color: #8fb4ff;
+    --status-bg: rgba(143, 180, 255, 0.16);
+}
+
+html[data-theme="dark"] .status-underreview {
+    --status-color: #f0be5a;
+    --status-bg: rgba(240, 190, 90, 0.16);
+}
+
+html[data-theme="dark"] .status-assigned {
+    --status-color: #b9a2ff;
+    --status-bg: rgba(185, 162, 255, 0.16);
+}
+
+html[data-theme="dark"] .status-inprogress {
+    --status-color: #5fd0e8;
+    --status-bg: rgba(95, 208, 232, 0.15);
+}
+
+html[data-theme="dark"] .status-resolved {
+    --status-color: #70dcb3;
+    --status-bg: rgba(112, 220, 179, 0.16);
+}
+
+html[data-theme="dark"] .status-rejected {
+    --status-color: #ff8585;
+    --status-bg: rgba(255, 133, 133, 0.15);
+}
+
+html[data-theme="dark"] .status-duplicate {
+    --status-color: #aab7c5;
+    --status-bg: rgba(170, 183, 197, 0.15);
+}
+
+html[data-theme="dark"] .status-withdrawn {
+    --status-color: #8d9bb0;
+    --status-bg: rgba(141, 155, 176, 0.15);
+}
+
+/* ==========================================
+   REPORT TIMELINE
+========================================== */
+
+.report-timeline {
+    position: relative;
+    padding-left: 28px;
+}
+
+    .report-timeline::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        left: 7px;
+        width: 2px;
+        background: var(--report-border);
+    }
+
+.report-timeline-item {
+    position: relative;
+    padding-bottom: 28px;
+}
+
+    .report-timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+.report-timeline-marker {
+    position: absolute;
+    top: 4px;
+    left: -27px;
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--report-card);
+    border-radius: 50%;
+    background: var(--report-accent);
+    box-shadow: 0 0 0 2px var(--report-accent);
+}
+
+    /* Timeline dots take the status color when a status-* class is present */
+    .report-timeline-marker[class*="status-"] {
+        background: var(--status-color);
+        box-shadow: 0 0 0 2px var(--status-color);
+    }
+
+.report-timeline-content {
+    padding: 0 0 4px;
+    color: var(--report-text);
+}
+
+    .report-timeline-content h6 {
+        color: var(--report-text);
+    }
+
+/* ==========================================
+   EDIT REPORT - EXISTING PHOTOS
+========================================== */
+
+.existing-photos-section {
+    margin: 28px 0;
+    padding: 22px;
+    border: 1px solid var(--report-border);
+    border-radius: 16px;
+    background: var(--report-background);
+}
+
+.existing-photos-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+    .existing-photos-heading h3 {
+        margin: 0 0 6px;
+        color: var(--report-text);
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .existing-photos-heading p {
+        margin: 0;
+        color: var(--report-muted);
+        font-size: 0.9rem;
+    }
+
+.photo-count {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: var(--report-accent-soft);
+    color: var(--report-accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.existing-photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.existing-photo-item {
+    overflow: hidden;
+    border: 1px solid var(--report-border);
+    border-radius: 14px;
+    background: var(--report-surface);
+}
+
+.existing-report-photo {
+    display: block;
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    background: var(--report-background);
+}
+
+.existing-photo-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+}
+
+    .existing-photo-caption span {
+        overflow: hidden;
+        color: var(--report-text);
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .existing-photo-caption small {
+        color: var(--report-accent);
+        font-size: 0.75rem;
+    }
+
+.no-existing-photos {
+    padding: 18px;
+    border: 1px dashed var(--report-border);
+    border-radius: 12px;
+    text-align: center;
+}
+
+    .no-existing-photos p {
+        margin: 0;
+        color: var(--report-muted);
+        font-size: 0.9rem;
+    }
+
+.new-photos-section {
+    margin-top: 24px;
+}
+
+/* ==========================================
+   EDIT REPORT - NOTICE
+========================================== */
+
+.edit-report-notice {
+    margin: 20px 0;
+    padding: 14px 16px;
+    border-left: 4px solid var(--report-input-focus);
+    border-radius: 10px;
+    background: var(--report-background);
+    color: var(--report-text);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   EDIT REPORT - ACTION BUTTONS
+========================================== */
+
+.report-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+/* ==========================================
+   REPORT LOCATION PICKER
+========================================== */
+
+.report-location-map {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 390px;
+    border: 1px solid var(--report-border);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.location-coordinate-panel {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 16px;
+    border: 1px solid var(--report-border);
+    border-radius: 14px;
+    background: var(--report-card);
+}
+
+.location-coordinate-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--report-accent-soft);
+    color: var(--report-accent);
+    font-size: 1.1rem;
+}
+
+.location-coordinate-panel strong {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--report-text);
+    font-size: 0.88rem;
+}
+
+.location-coordinate-panel .small {
+    color: var(--report-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Dark mode: invert the light OpenStreetMap tiles and theme the controls */
+
+html[data-theme="dark"] .report-location-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.7);
+}
+
+html[data-theme="dark"] .report-location-map .leaflet-bar a {
+    border-bottom-color: var(--report-border);
+    background: var(--report-surface);
+    color: var(--report-text);
+}
+
+    html[data-theme="dark"] .report-location-map .leaflet-bar a:hover {
+        background: var(--report-background);
+        color: var(--report-accent);
+    }
+
+html[data-theme="dark"] .report-location-map .leaflet-control-attribution {
+    background: rgba(17, 26, 39, 0.82);
+    color: var(--report-muted);
+}
+
+    html[data-theme="dark"] .report-location-map .leaflet-control-attribution a {
+        color: var(--report-accent);
+    }
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 575.98px) {
+    .report-form-card .card-body {
+        padding: 22px !important;
+    }
+
+    .report-form .form-control,
+    .report-form .form-select {
+        font-size: 16px;
+    }
+
+    .existing-photos-section {
+        padding: 16px;
+    }
+
+    .existing-photos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-form-actions {
+        flex-direction: column-reverse;
+    }
+
+        .report-form-actions .btn {
+            width: 100%;
+        }
+
+    .report-location-map {
+        height: 320px;
+    }
+}

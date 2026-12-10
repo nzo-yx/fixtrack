@@ -1,0 +1,224 @@
+﻿/* ==========================================
+   RESIDENT DASHBOARD
+   NAVY + MINT, MATCHES HOME AND NAVIGATION
+========================================== */
+
+html[data-theme="light"] {
+    --resident-text: #151e49;
+    --resident-muted: #68738a;
+    --resident-card: #ffffff;
+    --resident-border: #dce5e0;
+    --resident-accent: #239a72;
+    --resident-accent-hover: #151e49;
+    --resident-mint: #61dca9;
+    --resident-soft: #eaf5ef;
+    --resident-shadow: rgba(21, 30, 73, 0.08);
+}
+
+html[data-theme="dark"] {
+    --resident-text: #edf2f7;
+    --resident-muted: #aab7c5;
+    --resident-card: #202c39;
+    --resident-border: #3b4b5c;
+    --resident-accent: #70dcb3;
+    --resident-accent-hover: #edf2ff;
+    --resident-mint: #70dcb3;
+    --resident-soft: #253d3a;
+    --resident-shadow: rgba(0, 0, 0, 0.4);
+}
+
+:root {
+    --resident-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --resident-radius: 22px;
+}
+
+.resident-dashboard {
+    color: var(--resident-text);
+}
+
+/* ==========================================
+   HEADING
+========================================== */
+
+.resident-eyebrow {
+    display: inline-block;
+    color: var(--resident-accent);
+    font-family: var(--resident-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.resident-heading h1 {
+    margin: 14px 0 12px;
+    color: var(--resident-text);
+    font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1.1;
+}
+
+.resident-heading p {
+    max-width: 650px;
+    margin-bottom: 0;
+    color: var(--resident-muted);
+    line-height: 1.75;
+}
+
+/* ==========================================
+   DASHBOARD CARDS
+========================================== */
+
+.resident-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 28px;
+    border: 1px solid var(--resident-border);
+    border-radius: var(--resident-radius);
+    background: var(--resident-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+    .resident-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--resident-mint);
+        box-shadow: 0 16px 36px var(--resident-shadow);
+    }
+
+    .resident-card h5 {
+        margin: 22px 0 10px;
+        color: var(--resident-text);
+        font-size: 1.2rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    .resident-card p {
+        margin-bottom: 18px;
+        color: var(--resident-muted);
+        font-size: 0.92rem;
+        line-height: 1.7;
+    }
+
+/* Icons */
+
+.resident-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: var(--resident-soft);
+    color: var(--resident-accent);
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+/* Links stay at the bottom so all cards line up */
+
+.resident-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    color: var(--resident-accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .resident-card-link:hover {
+        color: var(--resident-accent-hover);
+    }
+
+    .resident-card-link span {
+        transition: transform 0.2s ease;
+    }
+
+    .resident-card-link:hover span {
+        transform: translateX(4px);
+    }
+
+    .resident-card-link:focus-visible {
+        outline: 2px solid var(--resident-mint);
+        outline-offset: 4px;
+        border-radius: 6px;
+    }
+
+/* Coming soon */
+
+.resident-coming-soon {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--resident-soft);
+    color: var(--resident-muted);
+    font-family: var(--resident-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* ==========================================
+   INFORMATION SECTION
+========================================== */
+
+.resident-info {
+    padding: 26px 30px;
+    border: 1px solid var(--resident-border);
+    border-radius: var(--resident-radius);
+    background: var(--resident-soft);
+}
+
+    .resident-info h5 {
+        margin-bottom: 8px;
+        color: var(--resident-text);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    .resident-info p {
+        margin-bottom: 0;
+        color: var(--resident-muted);
+        line-height: 1.75;
+    }
+
+/* ==========================================
+   MOTION PREFERENCES
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .resident-card,
+    .resident-card-link span {
+        transition: none;
+    }
+
+        .resident-card:hover {
+            transform: none;
+        }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 575.98px) {
+    .resident-card {
+        padding: 22px;
+    }
+
+    .resident-info {
+        padding: 22px;
+    }
+
+    .resident-heading h1 {
+        font-size: 1.8rem;
+    }
+}

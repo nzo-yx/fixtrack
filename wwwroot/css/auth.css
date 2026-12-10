@@ -1,0 +1,59 @@
+﻿
+/* ==========================================
+   FIXTRACK - REGISTRATION PAGE
+========================================== */
+
+.register-card {
+    max-width: 760px;
+}
+
+.register-section {
+    margin-bottom: 28px;
+}
+
+.register-section-title {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 16px;
+}
+
+.required-mark {
+    color: var(--danger);
+}
+
+.optional-label {
+    display: inline-block;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.register-note {
+    font-size: 12px;
+}
+
+.register-card .form-control,
+.register-card .form-select {
+    width: 100%;
+}
+
+.register-card .form-text {
+    display: block;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+.register-card .validation-summary:empty {
+    display: none;
+}
+
+@media (max-width: 576px) {
+    .register-card {
+        padding: 25px 20px;
+    }
+
+    .register-section {
+        margin-bottom: 24px;
+    }
+}

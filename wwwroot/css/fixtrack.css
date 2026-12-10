@@ -1,0 +1,455 @@
+﻿/* ==========================================
+   FIXTRACK - GLOBAL DESIGN SYSTEM
+   Navy + mint, shared by every page
+========================================== */
+
+/* ==========================================
+   1. DESIGN TOKENS
+========================================== */
+
+:root {
+    color-scheme: light;
+    /* Brand */
+    --navy: #151e49;
+    --navy-light: #26345f;
+    --mint: #61dca9;
+    /* Surfaces */
+    --background: #f4f7f5;
+    --surface: #ffffff;
+    --surface-secondary: #eef3f0;
+    /* Text and borders */
+    --text-primary: #151e49;
+    --text-secondary: #68738a;
+    --border: #dce5e0;
+    /* Status */
+    --success: #1b8160;
+    --danger: #d64545;
+    /* Primary buttons */
+    --button-bg: #151e49;
+    --button-bg-hover: #26345f;
+    --button-text: #ffffff;
+    /* Effects */
+    --focus-ring: rgba(97, 220, 169, 0.3);
+    --shadow: 0 8px 30px rgba(21, 30, 73, 0.07);
+    /* Shape */
+    --radius-card: 22px;
+    --radius-input: 12px;
+    --radius-pill: 999px;
+    /* Type */
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ==========================================
+   2. DARK MODE
+========================================== */
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --navy: #edf2ff;
+    --navy-light: #d5e1f5;
+    --mint: #70dcb3;
+    --background: #111a27;
+    --surface: #202c39;
+    --surface-secondary: #293b49;
+    --text-primary: #edf2f7;
+    --text-secondary: #aab7c5;
+    --border: #3b4b5c;
+    --success: #70dcb3;
+    --danger: #ff8585;
+    --button-bg: #edf2ff;
+    --button-bg-hover: #d5e1f5;
+    --button-text: #151e49;
+    --focus-ring: rgba(112, 220, 179, 0.3);
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================
+   3. GLOBAL STYLES
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.main-content {
+    flex: 1;
+}
+
+/*
+   Navigation (navbar, links, brand, logo switching) lives in
+   navigation.css so it is defined in one place only.
+*/
+
+/* ==========================================
+   4. NAVBAR HELPERS
+========================================== */
+
+.navbar-actions,
+.account-actions,
+.account-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.account-user {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.account-name {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.account-role {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+    .theme-toggle:hover {
+        border-color: var(--mint);
+        background: var(--surface-secondary);
+    }
+
+/* ==========================================
+   5. BUTTONS
+========================================== */
+
+.btn {
+    padding: 11px 22px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.btn-sm {
+    padding: 7px 14px;
+    font-size: 12px;
+}
+
+.btn-login {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-primary);
+}
+
+    .btn-login:hover {
+        border-color: var(--mint);
+        background: var(--surface-secondary);
+        color: var(--text-primary);
+    }
+
+.btn-account,
+.btn-fixtrack {
+    border: 1px solid var(--button-bg);
+    background: var(--button-bg);
+    color: var(--button-text);
+}
+
+    .btn-account:hover,
+    .btn-account:focus,
+    .btn-fixtrack:hover,
+    .btn-fixtrack:focus {
+        border-color: var(--button-bg-hover);
+        background: var(--button-bg-hover);
+        color: var(--button-text);
+    }
+
+/* ==========================================
+   6. AUTHENTICATION PAGES
+========================================== */
+
+.auth-page {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 500px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.auth-heading {
+    margin-bottom: 30px;
+}
+
+.eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--success);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.auth-heading h1,
+.auth-card h1 {
+    margin-bottom: 12px;
+    color: var(--text-primary);
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+}
+
+.auth-heading p,
+.auth-card p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+/* ==========================================
+   7. FORM CONTROLS
+========================================== */
+
+.form-label {
+    margin-bottom: 8px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-control,
+.form-select {
+    min-height: 48px;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-input);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea.form-control {
+    min-height: 120px;
+}
+
+.form-control::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--mint);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+    background-color: var(--surface-secondary);
+    color: var(--text-secondary);
+    opacity: 0.8;
+}
+
+/* Browser autofill keeps the theme colors */
+.form-control:-webkit-autofill,
+.form-control:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text-primary);
+    box-shadow: 0 0 0 1000px var(--surface) inset;
+    caret-color: var(--text-primary);
+}
+
+.form-check-label {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.form-check-input {
+    border-color: var(--border);
+    background-color: var(--surface);
+}
+
+    .form-check-input:checked {
+        border-color: var(--button-bg);
+        background-color: var(--button-bg);
+    }
+
+    .form-check-input:focus {
+        border-color: var(--mint);
+        box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+/* Dark mode: the default white check disappears on a light fill */
+[data-theme="dark"] .form-check-input:checked[type="checkbox"] {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23151e49' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+[data-theme="dark"] .form-check-input:checked[type="radio"] {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23151e49'/%3e%3c/svg%3e");
+}
+
+.form-text {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.text-danger {
+    color: var(--danger) !important;
+}
+
+.validation-summary {
+    margin-bottom: 15px;
+    color: var(--danger);
+    font-size: 13px;
+}
+
+/* ==========================================
+   8. AUTH FOOTER
+========================================== */
+
+.auth-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 13px;
+}
+
+    .auth-footer a {
+        color: var(--success);
+        font-weight: 700;
+    }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+/* ==========================================
+   9. ALERTS
+========================================== */
+
+.alert {
+    border-radius: var(--radius-input);
+    font-size: 13px;
+}
+
+/* ==========================================
+   10. FOOTER
+========================================== */
+
+.fixtrack-footer {
+    margin-top: auto;
+    padding: 25px 0;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+    .footer-content strong {
+        color: var(--text-primary);
+        font-size: 16px;
+    }
+
+    .footer-content p,
+    .footer-content span {
+        margin: 5px 0 0;
+        color: var(--text-secondary);
+        font-size: 12px;
+    }
+
+/* ==========================================
+   11. ACCESSIBILITY
+========================================== */
+
+:focus-visible {
+    outline: 3px solid var(--mint);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+/* ==========================================
+   12. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 991.98px) {
+    .navbar-actions {
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .account-user {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .auth-page {
+        padding: 25px 12px;
+    }
+
+    .auth-card {
+        padding: 25px 20px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .account-info {
+        flex-wrap: wrap;
+    }
+}
